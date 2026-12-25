@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b09">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пепел королевства">
+<meta name="description" content="Ashes of the Kingdom — мрачная RPG: сражения, подземелья, алхимия, цитадель и проклятые реликвии.">
+<title>Пепел королевства — Ashes of the Kingdom</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#0d0b09; --bg2:#14100c; --panel:#1c1712; --panel2:#251d15; --panel3:#2e2418;
+  --line:#3d3122; --line2:#54432c;
+  --text:#eadfc6; --dim:#a8977c; --faint:#6f6250;
+  --gold:#d9a441; --gold2:#f0c35e; --ember:#e06a2c; --ember2:#ff8a3d;
+  --hp:#c0392b; --hp2:#e05240; --mana:#3d6fb4; --mana2:#5d97dd; --xp:#7a9a3d; --xp2:#a5c65a;
+  --r-common:#9a8f7d; --r-uncommon:#6fae4e; --r-rare:#4e8fd6; --r-epic:#a05fd6; --r-legendary:#e08a2c;
+  --font-d:Georgia,'Palatino Linotype','Times New Roman',serif;
+  --font-b:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --rad:12px; --nav-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--font-b);
+  font-size:15px;line-height:1.45;overflow:hidden;
+  background-image:
+    radial-gradient(120% 60% at 50% -10%,rgba(224,106,44,.10),transparent 60%),
+    radial-gradient(90% 50% at 50% 115%,rgba(61,111,180,.07),transparent 60%),
+    linear-gradient(var(--bg),var(--bg2));
+}
+button{font-family:inherit;cursor:pointer}
+button:active{transform:scale(.97)}
+#app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;
+  border-left:1px solid var(--line);border-right:1px solid var(--line);background:rgba(13,11,9,.55)}
+/* ---------- header ---------- */
+header{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:linear-gradient(180deg,#241c12,#171209);border-bottom:1px solid var(--line2);
+  box-shadow:0 2px 14px rgba(0,0,0,.5);z-index:5;
+}
+.logo{font-family:var(--font-d);font-size:19px;letter-spacing:.06em;color:var(--gold2);
+  text-shadow:0 0 12px rgba(217,164,65,.35);white-space:nowrap}
+.logo small{display:block;font-size:9px;letter-spacing:.34em;color:var(--dim);text-transform:uppercase}
+.hud{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip svg{width:14px;height:14px}
+.chip.gold{color:var(--gold2)} .chip.hp{color:var(--hp2)} .chip.mana{color:var(--mana2)} .chip.lvl{color:var(--xp2)}
+/* ---------- main / screens ---------- */
+main{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:14px 14px calc(var(--nav-h) + 18px);
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.sec{font-family:var(--font-d);font-size:20px;margin:4px 0 10px;color:var(--gold2);letter-spacing:.03em}
+h3.sub{font-family:var(--font-d);font-size:16px;margin:16px 0 8px;color:var(--text)}
+.muted{color:var(--dim);font-size:13px}
+.small{font-size:12.5px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--rad);padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.panel h3{margin-top:0}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:12px 0}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,var(--panel3),var(--panel2));color:var(--text);border-radius:10px;
+  padding:10px 14px;font-size:14px;font-weight:600;transition:filter .15s,transform .1s,box-shadow .15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:linear-gradient(180deg,#8a5a1d,#6e4513);border-color:var(--gold);color:#ffe9b0;
+  box-shadow:0 0 14px rgba(217,164,65,.22)}
+.btn.danger{background:linear-gradient(180deg,#6e2318,#4d150e);border-color:#a0402c;color:#ffd9cf}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.btn.block{width:100%}
+.btn svg{width:16px;height:16px}
+/* ---------- bars ---------- */
+.bar{height:12px;background:#0a0806;border:1px solid var(--line);border-radius:7px;overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;border-radius:6px;transition:width .45s cubic-bezier(.22,.9,.3,1)}
+.bar.hp>i{background:linear-gradient(180deg,var(--hp2),var(--hp))}
+.bar.mana>i{background:linear-gradient(180deg,var(--mana2),var(--mana))}
+.bar.xp>i{background:linear-gradient(180deg,var(--xp2),var(--xp))}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin:6px 0 3px}
+.bar-label b{color:var(--text)}
+/* ---------- hero / paperdoll ---------- */
+.hero-top{display:flex;gap:14px;align-items:flex-start}
+.paperdoll{flex:0 0 132px;text-align:center}
+.paperdoll .stage{background:radial-gradient(70% 60% at 50% 40%,#2b2114,#14100a 75%);
+  border:1px solid var(--line2);border-radius:var(--rad);padding:8px 4px 4px;position:relative;overflow:hidden}
+.paperdoll svg{width:118px;height:150px}
+.paperdoll .slot-tag{font-size:10.5px;color:var(--dim);margin-top:2px;min-height:14px}
+.paperdoll .slot-tag b{color:var(--text)}
+.hero-info{flex:1;min-width:0}
+.hero-name{font-family:var(--font-d);font-size:22px;color:var(--gold2);margin:0 0 2px}
+.hero-sub{color:var(--dim);font-size:13px;margin-bottom:8px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:13.5px}
+.stat-grid .k{color:var(--dim)} .stat-grid .v{font-weight:700;text-align:right}
+.stat-grid .v.up{color:var(--xp2)}
+.equip-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;
+  font-size:11px;color:var(--dim);position:relative;transition:border-color .2s,box-shadow .2s}
+.slot svg{width:30px;height:30px;display:block;margin:0 auto 3px}
+.slot .nm{color:var(--text);font-weight:600;font-size:11.5px;line-height:1.2;min-height:26px;display:flex;align-items:center;justify-content:center}
+.slot.empty{opacity:.55}
+.slot.filled{border-color:var(--line2)}
+.slot:active{transform:scale(.96)}
+/* rarity */
+.r-common{--rc:var(--r-common)} .r-uncommon{--rc:var(--r-uncommon)} .r-rare{--rc:var(--r-rare)}
+.r-epic{--rc:var(--r-epic)} .r-legendary{--rc:var(--r-legendary)}
+.slot.r-uncommon,.slot.r-rare,.slot.r-epic,.slot.r-legendary{border-color:var(--rc)}
+.slot.r-epic,.slot.r-legendary{box-shadow:0 0 10px color-mix(in srgb,var(--rc) 35%,transparent)}
+.item-rarity{color:var(--rc,var(--r-common));font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+/* ---------- inventory ---------- */
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.inv-cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px 6px;
+  text-align:center;position:relative;transition:border-color .2s,transform .1s}
+.inv-cell svg{width:34px;height:34px}
+.inv-cell .nm{font-size:10.5px;line-height:1.15;color:var(--text);min-height:24px;display:flex;align-items:center;justify-content:center}
+.inv-cell .qty{position:absolute;top:3px;right:6px;font-size:11px;font-weight:800;color:var(--gold2)}
+.inv-cell.r-uncommon,.inv-cell.r-rare,.inv-cell.r-epic,.inv-cell.r-legendary{border-color:var(--rc)}
+.inv-cell:active{transform:scale(.95)}
+.inv-cell.new{animation:popIn .35s ease}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+/* ---------- map ---------- */
+.loc{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--rad);padding:12px;margin-bottom:10px;transition:border-color .2s}
+.loc.current{border-color:var(--gold);box-shadow:0 0 12px rgba(217,164,65,.18)}
+.loc .ic{flex:0 0 52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(70% 70% at 50% 35%,#33271a,#171208);border:1px solid var(--line2)}
+.loc .ic svg{width:34px;height:34px}
+.loc h4{margin:0 0 2px;font-family:var(--font-d);font-size:16px}
+.loc .desc{font-size:12.5px;color:var(--dim)}
+.loc .lvl{font-size:11px;color:var(--ember2);font-weight:700;letter-spacing:.05em}
+.loc .acts{margin-left:auto;display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+/* ---------- cards / shop ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.card .row{align-items:flex-start}
+.card svg.ic{width:36px;height:36px;flex:0 0 36px}
+.card h5{margin:0 0 2px;font-size:14.5px}
+.card .desc{font-size:12.5px;color:var(--dim)}
+.card .price{color:var(--gold2);font-weight:800;font-size:13.5px;white-space:nowrap}
+.stat-line{font-size:12.5px;color:var(--dim)}
+.stat-line b{color:var(--text)}
+/* ---------- combat ---------- */
+#combat{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;
+  background:radial-gradient(120% 70% at 50% 0%,#2a1a10,#0d0b09 70%)}
+#combat.on{display:flex;animation:fadeUp .25s ease}
+.arena{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:10px;overflow:hidden}
+.arena .ground{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);width:86%;height:90px;
+  background:radial-gradient(50% 100% at 50% 50%,rgba(217,164,65,.14),transparent 70%);border-radius:50%}
+.fighter{position:relative;text-align:center;transition:transform .18s}
+.fighter svg{width:150px;height:150px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.fighter.enemy svg{width:170px;height:170px}
+.fighter.boss svg{width:210px;height:210px}
+.fighter .fname{font-family:var(--font-d);font-size:16px;color:var(--text);margin-top:2px}
+.fighter .fbar{width:190px;margin:4px auto 0}
+.fighter .fbar .bar{height:10px}
+.fighter.hit{animation:hitShake .3s ease}
+.fighter.die{animation:dieFade .8s ease forwards}
+.fighter.enter{animation:bossIn 1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes hitShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+@keyframes dieFade{to{opacity:0;transform:translateY(16px) scale(.92);filter:grayscale(1)}}
+@keyframes bossIn{0%{opacity:0;transform:scale(1.6);filter:brightness(3)}60%{opacity:1;transform:scale(.96)}100%{transform:scale(1)}}
+.vs{font-family:var(--font-d);color:var(--ember);font-size:20px;margin:2px 0;text-shadow:0 0 10px rgba(224,106,44,.6)}
+.dmg-float{position:absolute;font-family:var(--font-d);font-weight:800;font-size:26px;pointer-events:none;
+  animation:floatUp 1.05s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:6}
+.dmg-float.crit{font-size:36px;color:var(--gold2);text-shadow:0 0 14px rgba(217,164,65,.8),0 2px 6px #000}
+.dmg-float.hurt{color:var(--hp2)} .dmg-float.heal{color:var(--xp2)} .dmg-float.mana{color:var(--mana2)}
+.dmg-float.miss{color:var(--dim);font-size:18px}
+@keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.7)}18%{opacity:1;transform:translateY(-6px) scale(1.12)}
+  100%{opacity:0;transform:translateY(-64px) scale(1)}}
+.boss-banner{position:absolute;top:16%;left:0;right:0;text-align:center;z-index:7;pointer-events:none;
+  font-family:var(--font-d);font-size:26px;color:var(--gold2);letter-spacing:.08em;
+  text-shadow:0 0 18px rgba(224,106,44,.8),0 2px 8px #000;animation:bossIn .9s ease both}
+.boss-banner small{display:block;font-size:13px;color:var(--ember2);letter-spacing:.2em;text-transform:uppercase}
+.phase-tag{font-size:11px;color:var(--ember2);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+#combat-log{flex:0 0 118px;overflow-y:auto;padding:8px 14px;background:rgba(10,8,6,.75);
+  border-top:1px solid var(--line);font-size:13px;scrollbar-width:thin}
+#combat-log p{margin:2px 0;color:var(--dim)}
+#combat-log p b{color:var(--text)} #combat-log p .crit{color:var(--gold2);font-weight:800}
+#combat-log p .hurt{color:var(--hp2)} #combat-log p .heal{color:var(--xp2)} #combat-log p .sys{color:var(--ember2)}
+.combat-actions{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#1a140d,#100c07);border-top:1px solid var(--line2)}
+.cact{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:10px;
+  border:1px solid var(--line2);background:linear-gradient(180deg,var(--panel3),var(--panel2));color:var(--text);
+  font-size:11.5px;font-weight:700;transition:filter .15s}
+.cact:hover{filter:brightness(1.2)} .cact:disabled{opacity:.4}
+.cact svg{width:22px;height:22px}
+.cact .cost{font-size:10px;color:var(--mana2);font-weight:700}
+.cact .cost.hp{color:var(--hp2)}
+.skills-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 10px;background:#100c07}
+#combat.busy .combat-actions,#combat.busy .skills-row{pointer-events:none;opacity:.55}
+/* ---------- nav ---------- */
+nav#tabs{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);display:flex;background:linear-gradient(180deg,#221a10,#120d07);
+  border-top:1px solid var(--line2);z-index:10;box-shadow:0 -4px 18px rgba(0,0,0,.5)}
+nav#tabs button{flex:1;background:none;border:none;color:var(--dim);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  transition:color .15s;position:relative}
+nav#tabs button svg{width:23px;height:23px}
+nav#tabs button.on{color:var(--gold2)}
+nav#tabs button.on::before{content:'';position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--gold);
+  border-radius:2px;box-shadow:0 0 8px var(--gold)}
+nav#tabs button .dot{position:absolute;top:8px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;
+  background:var(--ember2);box-shadow:0 0 8px var(--ember2);display:none}
+nav#tabs button .dot.on{display:block}
+/* ---------- modal / toast ---------- */
+#modal-wrap{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(5,4,3,.72);backdrop-filter:blur(3px)}
+#modal-wrap.on{display:flex}
+#modal{width:100%;max-width:560px;max-height:86dvh;overflow-y:auto;background:linear-gradient(180deg,var(--panel3),var(--panel));
+  border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  animation:sheetUp .3s cubic-bezier(.2,.9,.3,1) both}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+#modal h3{margin:0 0 4px;font-family:var(--font-d);font-size:20px;color:var(--gold2)}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(180deg,#33271a,#241a10);border:1px solid var(--gold);color:#ffe9b0;
+  padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:80;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{border-color:var(--hp);color:#ffd9cf}
+/* ---------- bestiary / achievements ---------- */
+.beast{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:10px;margin-bottom:8px}
+.beast svg{width:56px;height:56px;flex:0 0 56px}
+.beast.unknown{opacity:.55} .beast.unknown svg{filter:grayscale(1) brightness(.5)}
+.ach{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:10px;margin-bottom:8px}
+.ach.done{border-color:var(--gold);box-shadow:0 0 10px rgba(217,164,65,.15)}
+.ach .medal{flex:0 0 44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(60% 60% at 40% 35%,#3a2c18,#1a1208);border:1px solid var(--line2)}
+.ach .medal svg{width:26px;height:26px}
+.ach.done .medal{border-color:var(--gold);box-shadow:0 0 12px rgba(217,164,65,.4)}
+/* ---------- creation ---------- */
+#create{position:fixed;inset:0;z-index:50;overflow-y:auto;display:none;
+  background:radial-gradient(120% 70% at 50% 0%,#2a1a10,#0d0b09 75%);padding:20px 16px 40px}
+#create.on{display:block;animation:fadeUp .4s ease}
+#create .wrap{max-width:520px;margin:0 auto}
+#create h1{font-family:var(--font-d);text-align:center;font-size:30px;color:var(--gold2);margin:8px 0 0;
+  text-shadow:0 0 22px rgba(217,164,65,.4)}
+#create .tag{text-align:center;color:var(--dim);letter-spacing:.3em;text-transform:uppercase;font-size:11px;margin-bottom:18px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;text-align:left;color:var(--text);
+  transition:border-color .15s,box-shadow .15s}
+.opt.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(217,164,65,.25)}
+.opt h4{margin:0 0 3px;font-family:var(--font-d);font-size:16px;display:flex;align-items:center;gap:8px}
+.opt h4 svg{width:24px;height:24px}
+.opt p{margin:0;font-size:12.5px;color:var(--dim)}
+.opt .bonus{font-size:12px;color:var(--xp2);margin-top:5px;font-weight:600}
+input[type=text],textarea{width:100%;background:#0f0c08;border:1px solid var(--line2);border-radius:10px;
+  color:var(--text);padding:11px 12px;font-size:15px;font-family:inherit}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--gold)}
+/* ---------- fx canvas ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+/* ---------- misc ---------- */
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+.kv .k{color:var(--dim)} .kv .v{font-weight:700}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:20px;
+  border:1px solid var(--line2);color:var(--dim);text-transform:uppercase}
+.tag.boss{color:#ffb59d;border-color:#a0402c;background:rgba(160,64,44,.15)}
+.tag.relic{color:var(--r-epic);border-color:var(--r-epic);background:rgba(160,95,214,.12)}
+.tag.buff{color:var(--xp2);border-color:var(--xp)}
+.pips{display:flex;gap:4px}
+.pip{width:16px;height:6px;border-radius:3px;background:#0a0806;border:1px solid var(--line)}
+.pip.on{background:var(--gold);border-color:var(--gold2);box-shadow:0 0 6px rgba(217,164,65,.5)}
+.empty-note{text-align:center;color:var(--faint);padding:22px 10px;font-size:13.5px}
+select{background:#0f0c08;border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:8px;font-size:14px}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media (min-width:561px){ body{background:#050403} }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="app">
+  <header>
+    <div class="logo">Пепел королевства<small>Ashes of the Kingdom</small></div>
+    <div class="hud" id="hud"></div>
+  </header>
+  <main id="main">
+    <section class="screen" id="scr-hero"></section>
+    <section class="screen" id="scr-inv"></section>
+    <section class="screen" id="scr-map"></section>
+    <section class="screen" id="scr-bestiary"></section>
+    <section class="screen" id="scr-menu"></section>
+  </main>
+  <nav id="tabs">
+    <button data-tab="hero"><span class="ic"></span>Герой</button>
+    <button data-tab="inv"><span class="ic"></span>Рюкзак<span class="dot" id="dot-inv"></span></button>
+    <button data-tab="map"><span class="ic"></span>Мир</button>
+    <button data-tab="bestiary"><span class="ic"></span>Бестиарий</button>
+    <button data-tab="menu"><span class="ic"></span>Меню<span class="dot" id="dot-menu"></span></button>
+  </nav>
+</div>
+
+<div id="combat">
+  <div class="arena" id="arena">
+    <div class="ground"></div>
+    <div class="fighter" id="f-player"></div>
+    <div class="vs">⚔</div>
+    <div class="fighter enemy" id="f-enemy"></div>
+    <div class="boss-banner" id="boss-banner" style="display:none"></div>
+  </div>
+  <div id="combat-log"></div>
+  <div class="skills-row" id="skills-row"></div>
+  <div class="combat-actions" id="combat-actions"></div>
+</div>
+
+<div id="modal-wrap"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<div id="create">
+  <div class="wrap">
+    <h1>Пепел королевства</h1>
+    <div class="tag">Ashes of the Kingdom</div>
+    <p class="muted" style="text-align:center">Королевство пало. Пепел покрыл всё — от деревень до цитадели.
+    Но искра ещё тлеет. Кто ты, странник?</p>
+    <h3 class="sub">Имя героя</h3>
+    <input type="text" id="c-name" maxlength="24" placeholder="Например, Кайрен" autocomplete="off">
+    <h3 class="sub">Раса</h3>
+    <div class="opt-grid" id="c-races"></div>
+    <h3 class="sub">Класс</h3>
+    <div class="opt-grid" id="c-classes"></div>
+    <div class="divider"></div>
+    <button class="btn primary block" id="c-start" style="padding:14px;font-size:16px">Начать путь</button>
+    <p class="muted small" style="text-align:center;margin-top:10px">Прогресс сохраняется автоматически на устройстве.</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= ICONS (inline SVG, offline) ================= */
+const ICONS = {
+  sword:'<path d="M4 20 L14 10 M14 4 L20 4 L20 10 L9 15 L6 12 Z M4 20 L7 17 M3 21 L6 18"/>',
+  staff:'<path d="M5 21 L17 9 M17 3 a2.5 2.5 0 1 0 .01 0 M17 3 l1 3 M14 6 l3 1 M20 6 l-3 1"/>',
+  dagger:'<path d="M5 19 L13 11 M13 3 L19 3 L19 9 L11 13 L8 10 Z M5 19 L8 16"/>',
+  shield:'<path d="M12 3 L20 6 V12 C20 17 16.5 20 12 21 C7.5 20 4 17 4 12 V6 Z"/>',
+  helm:'<path d="M5 20 V12 a7 7 0 0 1 14 0 V20 M5 20 h14 M12 5 v-2 M9 3 h6"/>',
+  armor:'<path d="M8 4 L4 7 L6 11 L8 10 V20 H16 V10 L18 11 L20 7 L16 4 a4 4 0 0 1 -8 0 Z"/>',
+  boots:'<path d="M7 3 V14 L4 17 V21 H11 V17 L9 14 V3 Z M13 3 V14 L10 17 V21 H17 V17 L15 14 V3 Z"/>',
+  amulet:'<circle cx="12" cy="14" r="5"/><path d="M12 9 L9 3 M12 9 L15 3 M12 12 l1.2 2 -1.2 2 -1.2 -2 Z"/>',
+  ring:'<circle cx="12" cy="15" r="6"/><path d="M9 9 L12 4 L15 9 Z"/>',
+  potion:'<path d="M10 3 h4 M11 3 v4 a6 6 0 1 0 2 0 V3 M8 15 a4 4 0 0 0 8 0"/>',
+  elixir:'<path d="M9 3 h6 M10 3 v5 l-4 8 a3 3 0 0 0 3 4 h6 a3 3 0 0 0 3 -4 l-4 -8 V3 M8 14 h8"/>',
+  mana:'<path d="M12 3 C12 3 6 10 6 14 a6 6 0 0 0 12 0 C18 10 12 3 12 3 Z"/>',
+  herb:'<path d="M12 21 V11 M12 11 C12 7 9 4 5 4 C5 9 8 12 12 11 M12 13 C12 9 15 6 19 6 C19 11 16 14 12 13"/>',
+  moon:'<path d="M20 14 A8 8 0 1 1 10 4 a6.5 6.5 0 0 0 10 10 Z"/>',
+  root:'<path d="M12 3 V10 M12 10 C9 12 7 15 7 19 M12 10 C15 12 17 15 17 19 M12 10 V21"/>',
+  mushroom:'<path d="M4 12 a8 6 0 0 1 16 0 Z M10 12 v7 a2 2 0 0 0 4 0 v-7"/>',
+  coin:'<circle cx="12" cy="12" r="8"/><path d="M12 7 v10 M9.5 9.5 h4 a1.5 1.5 0 0 1 0 3 h-3 a1.5 1.5 0 0 0 0 3 h4"/>',
+  heart:'<path d="M12 20 C6 16 3 12.5 3 9 a5 5 0 0 1 9 -3 a5 5 0 0 1 9 3 c0 3.5 -3 7 -9 11 Z"/>',
+  skull:'<path d="M12 3 a8 8 0 0 1 8 8 c0 3 -1.5 5 -3 6 v3 h-2 v-2 h-2 v2 h-2 v-2 H9 v2 H7 v-3 c-1.5 -1 -3 -3 -3 -6 a8 8 0 0 1 8 -8 Z M9 12 a1.5 1.5 0 1 0 .01 0 M15 12 a1.5 1.5 0 1 0 .01 0"/>',
+  map:'<path d="M9 4 L3 6 V20 L9 18 L15 20 L21 18 V4 L15 6 Z M9 4 V18 M15 6 V20"/>',
+  bag:'<path d="M6 8 h12 l-1 12 H7 Z M9 8 a3 3 0 0 1 6 0 M9 8 L7 4 M15 8 L17 4"/>',
+  hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21 a8 6 0 0 1 16 0"/>',
+  book:'<path d="M4 5 a2 2 0 0 1 2 -2 h13 v16 H6 a2 2 0 0 0 -2 2 Z M4 19 a2 2 0 0 1 2 -2 h13"/>',
+  menu:'<path d="M4 7 h16 M4 12 h16 M4 17 h16"/>',
+  home:'<path d="M4 11 L12 4 L20 11 M6 10 V20 H18 V10 M10 20 v-5 h4 v5"/>',
+  tree:'<path d="M12 3 L6 12 h3 L5 18 h14 L15 12 h3 Z M12 18 v3"/>',
+  ruins:'<path d="M4 21 V9 h3 V5 h3 v4 h4 V5 h3 v4 h3 v12 M4 21 h16 M9 21 v-5 a3 3 0 0 1 6 0 v5"/>',
+  cave:'<path d="M3 21 a9 9 0 0 1 18 0 M8 21 a4 4 0 0 1 8 0 M12 8 v-3 M9 10 l-2 -2 M15 10 l2 -2"/>',
+  castle:'<path d="M5 21 V10 h3 V6 h3 v4 h2 V6 h3 v4 h3 v11 M5 21 h14 M10 21 v-4 a2 2 0 0 1 4 0 v4"/>',
+  tavern:'<path d="M5 5 h11 v9 a5 5 0 0 1 -5 5 h-1 a5 5 0 0 1 -5 -5 Z M16 7 h2 a3 3 0 0 1 0 6 h-2 M7 2 v2 M11 2 v2"/>',
+  flask:'<path d="M10 3 h4 M11 3 v5 l-4 9 a3 3 0 0 0 3 4 h4 a3 3 0 0 0 3 -4 l-4 -9 V3 M8 15 h8"/>',
+  shop:'<path d="M4 9 L6 4 h12 L20 9 M4 9 h16 v11 H4 Z M9 20 v-6 h6 v6"/>',
+  fire:'<path d="M12 3 C12 3 6 9 6 13 a6 6 0 0 0 12 0 c0 -2 -1 -3.5 -2 -5 c0 2 -1 3 -2 3 c0 -3 -1 -6 -2 -8 Z"/>',
+  ice:'<path d="M12 3 v18 M5 7 l14 10 M19 7 L5 17 M12 3 l-2 3 M12 3 l2 3 M12 21 l-2 -3 M12 21 l2 -3"/>',
+  poison:'<path d="M9 3 h6 M10 3 v5 l-4 9 a3 3 0 0 0 3 4 h6 a3 3 0 0 0 3 -4 l-4 -9 V3 M8 15 h8 M12 12 v.01"/>',
+  wind:'<path d="M3 8 h10 a3 3 0 1 0 -3 -3 M3 12 h14 a3 3 0 1 1 -3 3 M3 16 h7"/>',
+  eye:'<path d="M2 12 C5 6 9 4 12 4 C15 4 19 6 22 12 C19 18 15 20 12 20 C9 20 5 18 2 12 Z"/><circle cx="12" cy="12" r="3"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 v3"/>',
+  check:'<path d="M4 12 l5 5 L20 6"/>',
+  x:'<path d="M5 5 l14 14 M19 5 L5 19"/>',
+  plus:'<path d="M12 5 v14 M5 12 h14"/>',
+  chest:'<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M3 10 a9 6 0 0 1 18 0 M12 10 v4 M10 12 h4"/>',
+  crown:'<path d="M3 18 L4 8 L9 12 L12 5 L15 12 L20 8 L21 18 Z M3 21 h18"/>',
+  gem:'<path d="M7 3 h10 l4 6 -9 12 L3 9 Z M3 9 h18 M12 21 L8 9 M12 21 L16 9"/>',
+  scroll:'<path d="M7 4 h11 v13 a3 3 0 0 1 -3 3 H7 Z M7 4 a2 2 0 1 0 0 4 M7 8 h11 M10 12 h5 M10 16 h5"/>',
+  hammer:'<path d="M13 4 l7 7 -3 3 -7 -7 Z M10 8 L4 14 l3 3 6 -6 M4 14 l-1 6 6 -1"/>',
+  cross:'<path d="M12 3 v18 M6 9 h12"/>',
+  tower:'<path d="M8 21 V8 h8 v13 M8 8 L6 4 h12 L16 8 M11 21 v-5 a1 1 0 0 1 2 0 v5"/>',
+  wall:'<path d="M3 21 V10 h4 V6 h3 v4 h4 V6 h3 v4 h4 v11 M3 21 h18 M3 15 h18"/>',
+  spark:'<path d="M12 3 v4 M12 17 v4 M3 12 h4 M17 12 h4 M5.6 5.6 l2.8 2.8 M15.6 15.6 l2.8 2.8 M18.4 5.6 l-2.8 2.8 M8.4 15.6 l-2.8 2.8"/>',
+  star:'<path d="M12 3 l2.7 5.8 6.3.7 -4.7 4.3 1.3 6.2 -5.6 -3.2 -5.6 3.2 1.3 -6.2 L3 9.5 l6.3 -.7 Z"/>',
+  run:'<path d="M13 3 L5 13 h5 l-2 8 9 -11 h-5 Z"/>',
+  rest:'<path d="M3 18 a9 9 0 1 0 9 -9 M3 5 v4 h4 M12 8 v4 l3 2"/>',
+  eat:'<path d="M6 3 v8 M4 3 v4 a2 2 0 0 0 4 0 V3 M6 11 v10 M17 3 c-2 2 -2 6 0 8 v10 M17 3 v18"/>',
+  talk:'<path d="M4 5 h16 v10 H9 l-5 4 Z M8 9 h8 M8 12 h5"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12 L20 3 M17 6 l3 3 M14 9 l2 2"/>',
+  sword2:'<path d="M4 20 L14 10 M14 4 L20 4 L20 10 L9 15 L6 12 Z"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+  trophy:'<path d="M7 4 h10 v5 a5 5 0 0 1 -10 0 Z M7 5 H4 a3 3 0 0 0 3 5 M17 5 h3 a3 3 0 0 1 -3 5 M12 14 v3 M8 21 h8 M10 17 h4 v4 h-4 Z"/>',
+  export:'<path d="M12 3 v12 M7 8 l5 -5 5 5 M4 15 v5 h16 v-5"/>',
+  import:'<path d="M12 15 V3 M7 10 l5 5 5 -5 M4 19 h16"/>',
+  trash:'<path d="M4 7 h16 M9 7 V4 h6 v3 M6 7 l1 14 h10 l1 -14 M10 11 v6 M14 11 v6"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5 a2.5 2.5 0 1 1 3.4 2.3 c-.7.3 -.9.8 -.9 1.7 M12 17 v.01"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3 v3 M12 18 v3 M3 12 h3 M18 12 h3 M5.6 5.6 l2.1 2.1 M16.3 16.3 l2.1 2.1 M18.4 5.6 l-2.1 2.1 M7.7 16.3 l-2.1 2.1"/>',
+  arrow:'<path d="M5 12 h14 M13 6 l6 6 -6 6"/>',
+  up:'<path d="M12 19 V5 M6 11 l6 -6 6 6"/>',
+  down:'<path d="M12 5 v14 M6 13 l6 6 6 -6"/>',
+  medal:'<circle cx="12" cy="14" r="6"/><path d="M8.5 9 L6 3 h4 l2 4 2 -4 h4 l-2.5 6"/>',
+  ghost:'<path d="M12 3 a7 7 0 0 1 7 7 v10 l-2.3 -1.6 L14.5 20 l-2.5 -1.6 L9.5 20 L7.3 18.4 L5 20 V10 a7 7 0 0 1 7 -7 Z M9 11 a1.3 1.3 0 1 0 .01 0 M15 11 a1.3 1.3 0 1 0 .01 0"/>',
+  bug:'<path d="M12 8 v13 M8 21 c0 -4 1.5 -7 4 -7 s4 3 4 7 M5 12 l3 2 M19 12 l-3 2 M5 17 l3 -1 M19 17 l-3 -1 M9 5 l-2 -2 M15 5 l2 -2"/>',
+};
+function icon(n, size){
+  const s = size ? ` width="${size}" height="${size}"` : '';
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"${s} aria-hidden="true">${ICONS[n]||''}</svg>`;
+}
+
+/* ================= ENEMY ART (silhouettes) ================= */
+function enemySVG(type, color, boss){
+  const c = color || '#7d7466';
+  const eye = boss ? '#ff5a3c' : '#ffd76a';
+  const P = {
+    wolf:`<path d="M14 58 Q30 44 54 46 L72 40 Q84 37 88 46 L86 54 L91 58 L82 61 Q79 72 68 73 L62 73 L60 88 L53 88 L51 73 L36 73 L34 88 L27 88 L25 71 Q14 68 14 58 Z"/><path d="M70 40 L74 30 L79 39 M58 45 L60 35 L66 43"/><circle cx="79" cy="50" r="2.4" fill="${eye}" stroke="none"/>`,
+    spider:`<path d="M50 34 a13 13 0 1 1 -.01 0 M50 52 a17 17 0 1 1 -.01 0"/><path d="M40 40 L16 26 M38 50 L12 44 M38 60 L14 68 M42 68 L26 84 M60 40 L84 26 M62 50 L88 44 M62 60 L86 68 M58 68 L74 84" stroke-width="5" fill="none"/><circle cx="45" cy="32" r="2.2" fill="${eye}" stroke="none"/><circle cx="55" cy="32" r="2.2" fill="${eye}" stroke="none"/><circle cx="50" cy="36" r="2" fill="${eye}" stroke="none"/>`,
+    cultist:`<path d="M50 10 L66 34 L70 88 L30 88 L34 34 Z"/><path d="M50 10 a10 10 0 0 1 10 10 L50 34 L40 20 a10 10 0 0 1 10 -10 Z" opacity=".85"/><circle cx="45" cy="24" r="2.2" fill="${eye}" stroke="none"/><circle cx="55" cy="24" r="2.2" fill="${eye}" stroke="none"/><path d="M38 60 h24 M36 72 h28" stroke="#0d0b09" stroke-width="2" opacity=".5"/>`,
+    skeleton:`<circle cx="50" cy="30" r="17"/><path d="M38 44 h24 v8 h-24 Z M42 52 v8 M50 52 v8 M58 52 v8"/><path d="M34 66 h32 M34 76 h32 M34 86 h32" stroke-width="4"/><circle cx="43" cy="29" r="4" fill="#0d0b09" stroke="none"/><circle cx="57" cy="29" r="4" fill="#0d0b09" stroke="none"/><circle cx="43" cy="29" r="1.6" fill="${eye}" stroke="none"/><circle cx="57" cy="29" r="1.6" fill="${eye}" stroke="none"/>`,
+    ghoul:`<path d="M50 22 a14 14 0 0 1 14 14 c0 8 -4 12 -8 16 l4 36 h-20 l4 -36 c-4 -4 -8 -8 -8 -16 a14 14 0 0 1 14 -14 Z"/><path d="M36 52 L22 74 M64 52 L78 74" stroke-width="7"/><path d="M22 74 l-4 8 M22 74 l2 9 M78 74 l4 8 M78 74 l-2 9" stroke-width="3"/><circle cx="44" cy="34" r="2.4" fill="${eye}" stroke="none"/><circle cx="56" cy="34" r="2.4" fill="${eye}" stroke="none"/>`,
+    wraith:`<path d="M50 8 a16 16 0 0 1 16 16 L70 88 L60 80 L54 88 L50 80 L46 88 L40 80 L30 88 L34 24 a16 16 0 0 1 16 -16 Z"/><circle cx="44" cy="26" r="2.6" fill="${eye}" stroke="none"/><circle cx="56" cy="26" r="2.6" fill="${eye}" stroke="none"/><path d="M44 36 q6 4 12 0" stroke="#0d0b09" stroke-width="2" fill="none"/>`,
+    golem:`<rect x="30" y="30" width="40" height="34" rx="4"/><rect x="40" y="14" width="20" height="16" rx="3"/><rect x="14" y="34" width="14" height="34" rx="3"/><rect x="72" y="34" width="14" height="34" rx="3"/><rect x="34" y="64" width="12" height="24"/><rect x="54" y="64" width="12" height="24"/><circle cx="45" cy="22" r="2.4" fill="${eye}" stroke="none"/><circle cx="55" cy="22" r="2.4" fill="${eye}" stroke="none"/><path d="M38 40 l8 8 M62 44 l-6 6" stroke="#0d0b09" stroke-width="2" opacity=".5"/>`,
+    troll:`<ellipse cx="50" cy="56" rx="24" ry="26"/><circle cx="50" cy="22" r="12"/><path d="M28 48 L18 84 M72 48 L82 84" stroke-width="9"/><path d="M42 30 l-3 6 M58 30 l3 6" stroke-width="3"/><circle cx="45" cy="21" r="2.2" fill="${eye}" stroke="none"/><circle cx="55" cy="21" r="2.2" fill="${eye}" stroke="none"/><path d="M36 82 h28" stroke-width="6"/>`,
+    knight:`<path d="M50 12 a11 11 0 0 1 11 11 v6 h-22 v-6 a11 11 0 0 1 11 -11 Z"/><path d="M50 12 q10 -8 14 2 q-8 0 -14 -2" /><path d="M34 34 h32 l4 10 v44 h-40 v-44 Z"/><path d="M70 40 l14 6 v30 l-14 6 Z"/><path d="M30 40 l-10 4 v26 l10 4" fill="none"/><path d="M44 20 h12" stroke="#0d0b09" stroke-width="2"/><circle cx="45" cy="24" r="2" fill="${eye}" stroke="none"/><circle cx="55" cy="24" r="2" fill="${eye}" stroke="none"/>`,
+    demon:`<path d="M38 16 L30 4 L42 10 M62 16 L70 4 L58 10" /><path d="M50 14 a12 12 0 0 1 12 12 c0 6 -3 9 -6 12 l6 50 h-24 l6 -50 c-3 -3 -6 -6 -6 -12 a12 12 0 0 1 12 -12 Z"/><path d="M36 34 L12 22 L20 40 M64 34 L88 22 L80 40" /><path d="M62 78 q12 4 10 14" fill="none" stroke-width="4"/><circle cx="45" cy="24" r="2.4" fill="${eye}" stroke="none"/><circle cx="56" cy="24" r="2.4" fill="${eye}" stroke="none"/>`,
+    witch:`<path d="M50 4 L62 30 L38 30 Z"/><ellipse cx="50" cy="31" rx="16" ry="3.5"/><path d="M38 34 h24 l8 54 h-40 Z"/><path d="M38 34 q-6 20 -2 30 M62 34 q6 20 2 30" fill="none"/><circle cx="45" cy="40" r="2" fill="${eye}" stroke="none"/><circle cx="55" cy="40" r="2" fill="${eye}" stroke="none"/><path d="M34 58 L20 66 M66 58 L80 66" stroke-width="5"/>`,
+    dragon:`<path d="M50 34 q14 -6 20 4 l10 -4 -2 12 q4 10 -2 18 l-8 4 -2 22 h-8 l-2 -18 h-12 l-2 18 h-8 l-2 -22 -8 -4 q-6 -8 -2 -18 l-2 -12 10 4 q6 -10 20 -4 Z"/><path d="M30 44 L8 26 L16 48 M70 44 L92 26 L84 48" /><path d="M44 34 L40 22 L48 30 M56 34 L60 22 L52 30" /><circle cx="45" cy="42" r="2.4" fill="${eye}" stroke="none"/><circle cx="55" cy="42" r="2.4" fill="${eye}" stroke="none"/>`,
+    titan:`<rect x="26" y="28" width="48" height="38" rx="5"/><rect x="38" y="10" width="24" height="18" rx="3"/><path d="M38 10 L34 2 L44 8 L50 0 L56 8 L66 2 L62 10" /><rect x="10" y="32" width="16" height="40" rx="4"/><rect x="74" y="32" width="16" height="40" rx="4"/><rect x="32" y="66" width="14" height="24"/><rect x="54" y="66" width="14" height="24"/><circle cx="50" cy="46" r="6" fill="${eye}" stroke="none" opacity=".9"/><circle cx="45" cy="19" r="2.6" fill="${eye}" stroke="none"/><circle cx="55" cy="19" r="2.6" fill="${eye}" stroke="none"/>`,
+    king:`<path d="M50 10 a11 11 0 0 1 11 11 v6 h-22 v-6 a11 11 0 0 1 11 -11 Z"/><path d="M40 8 L44 2 L50 7 L56 2 L60 8 L58 12 H42 Z"/><path d="M32 32 h36 l6 12 v44 h-48 v-44 Z"/><path d="M32 32 L18 26 L24 52 M68 32 L82 26 L76 52" opacity=".8"/><path d="M70 38 l16 8 v28 l-16 8 Z"/><circle cx="50" cy="58" r="5" fill="${eye}" stroke="none"/><circle cx="45" cy="23" r="2" fill="${eye}" stroke="none"/><circle cx="55" cy="23" r="2" fill="${eye}" stroke="none"/>`,
+  };
+  return `<svg viewBox="0 0 100 100" fill="${c}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${P[type]||P.wolf}</svg>`;
+}
+
+/* ================= RACES / CLASSES / SKILLS ================= */
+const RACES = {
+  human:{name:'Человек', icon:'hero', desc:'Выжившие люди пепла. Просты, упрямы, не сдаются.', mods:{str:2,vit:2}, hpMul:1.10, trait:'Выносливость: +10% к здоровью'},
+  elf:{name:'Эльф', icon:'moon', desc:'Древний народ лесов. Грация и магия в крови.', mods:{int:3,agi:2}, dodge:8, trait:'Грация: +8% к уклонению'},
+  dwarf:{name:'Гном', icon:'hammer', desc:'Кузнецы и рудокопы подгорных кланов.', mods:{str:3,vit:3,agi:-1}, armorMul:1.15, trait:'Каменная кожа: +15% к броне'},
+  darkelf:{name:'Тёмный эльф', icon:'ghost', desc:'Изгнанники сумерек. Бьют из тени — смертельно.', mods:{agi:3,int:2}, crit:8, trait:'Тень: +8% к шансу крита'},
+};
+const CLASSES = {
+  warrior:{name:'Воин', icon:'sword', desc:'Мастер клинка и щита. Живучесть и мощь.', mods:{str:3,vit:3,agi:1}, skills:['power','wall','stun']},
+  mage:{name:'Маг', icon:'staff', desc:'Повелитель стихий. Огонь, лёд и мана.', mods:{int:5,vit:1}, skills:['fireball','frost','blink']},
+  rogue:{name:'Разбойник', icon:'dagger', desc:'Тень и яд. Криты и уклонения.', mods:{agi:4,luck:2}, skills:['sneak','smoke','venom']},
+};
+const SKILLS = {
+  power:{name:'Мощный удар', icon:'sword', mana:10, lvl:1, type:'phys', mul:1.5, desc:'150% физического урона'},
+  wall:{name:'Щитовая стена', icon:'shield', mana:12, lvl:3, buff:{armor:0.4,turns:3}, desc:'+40% брони на 3 хода'},
+  stun:{name:'Оглушение', icon:'spark', mana:16, lvl:5, type:'phys', mul:1.0, stun:0.5, desc:'Урон и 50% шанс оглушить врага'},
+  fireball:{name:'Огненный шар', icon:'fire', mana:12, lvl:1, type:'magic', mul:1.6, dot:{dmg:0.25,turns:2,name:'Горение'}, desc:'160% магического урона + горение'},
+  frost:{name:'Ледяная стрела', icon:'ice', mana:10, lvl:3, type:'magic', mul:0.9, slow:0.35, desc:'90% урона, враг замедляется'},
+  blink:{name:'Рывок тени', icon:'wind', mana:14, lvl:5, buff:{dodge:35,turns:3}, desc:'+35% уклонения на 3 хода'},
+  sneak:{name:'Коварный удар', icon:'eye', mana:10, lvl:1, type:'phys', mul:1.0, forceCrit:true, desc:'Гарантированный критический удар'},
+  smoke:{name:'Дымовая завеса', icon:'ghost', mana:12, lvl:3, buff:{dodge:30,turns:3}, desc:'+30% уклонения на 3 хода'},
+  venom:{name:'Ядовитый клинок', icon:'poison', mana:14, lvl:5, type:'phys', mul:0.8, dot:{dmg:0.3,turns:3,name:'Яд'}, desc:'80% урона + яд на 3 хода'},
+};
+
+/* ================= ITEMS ================= */
+const RARITY_NAME = {common:'Обычный',uncommon:'Необычный',rare:'Редкий',epic:'Эпический',legendary:'Легендарный'};
+const ITEMS = {
+  rusty_sword:{name:'Ржавый меч',slot:'weapon',rarity:'common',icon:'sword',price:15,stats:{dmg:3},desc:'Старый клинок, переживший падение королевства.'},
+  iron_sword:{name:'Железный меч',slot:'weapon',rarity:'common',icon:'sword',price:60,stats:{dmg:6},desc:'Надёжный меч деревенского кузнеца.'},
+  steel_blade:{name:'Стальной клинок',slot:'weapon',rarity:'uncommon',icon:'sword',price:160,stats:{dmg:10},desc:'Острая сталь, звонкая и верная.'},
+  mythril_blade:{name:'Мифриловый клинок',slot:'weapon',rarity:'rare',icon:'sword',price:380,stats:{dmg:15},desc:'Лёгкий, как перо, и острый, как бритва.'},
+  fire_blade:{name:'Огненный клинок',slot:'weapon',rarity:'epic',icon:'fire',price:520,stats:{dmg:18,mdmg:4},desc:'Пламя пляшет по лезвию. Пахнет серой.'},
+  reaper_blade:{name:'Клинок Жнеца',slot:'weapon',rarity:'legendary',icon:'skull',price:0,relic:true,stats:{dmg:24,crit:8},desc:'Проклятый клинок. Шепчет имена тех, кто падёт.'},
+  apprentice_staff:{name:'Посох ученика',slot:'weapon',rarity:'common',icon:'staff',price:55,stats:{mdmg:5},desc:'Дерево, вырезанное в форме пламени.'},
+  adept_staff:{name:'Посох адепта',slot:'weapon',rarity:'uncommon',icon:'staff',price:150,stats:{mdmg:9},desc:'Кристалл на навершии светится в темноте.'},
+  arch_staff:{name:'Посох архимага',slot:'weapon',rarity:'rare',icon:'staff',price:340,stats:{mdmg:14},desc:'Архимаги хранили его в цитадели.'},
+  void_staff:{name:'Посох Пустоты',slot:'weapon',rarity:'epic',icon:'gem',price:500,stats:{mdmg:20},desc:'В кристалле — кусочек вечной тьмы.'},
+  dagger:{name:'Кинжал',slot:'weapon',rarity:'common',icon:'dagger',price:40,stats:{dmg:4,crit:5},desc:'Быстрый и тихий.'},
+  shadow_dagger:{name:'Кинжал тени',slot:'weapon',rarity:'rare',icon:'dagger',price:140,stats:{dmg:8,crit:10},desc:'Выкован из металла, что не отражает свет.'},
+  leather_armor:{name:'Кожаная броня',slot:'armor',rarity:'common',icon:'armor',price:45,stats:{armor:3},desc:'Простая, но спасала не раз.'},
+  chainmail:{name:'Кольчуга',slot:'armor',rarity:'uncommon',icon:'armor',price:130,stats:{armor:6},desc:'Кольца сплетены плотно.'},
+  steel_armor:{name:'Стальной доспех',slot:'armor',rarity:'rare',icon:'armor',price:300,stats:{armor:10},desc:'Доспех стражи цитадели.'},
+  mythril_armor:{name:'Мифриловый доспех',slot:'armor',rarity:'epic',icon:'armor',price:650,stats:{armor:15,agi:2},desc:'Лёгкий, как воздух, прочный, как скала.'},
+  guardian_armor:{name:'Доспех стража',slot:'armor',rarity:'legendary',icon:'shield',price:900,stats:{armor:20,vit:3},desc:'Последний доспех последнего стража.'},
+  helm_iron:{name:'Железный шлем',slot:'helm',rarity:'common',icon:'helm',price:50,stats:{armor:2},desc:'Защищает голову и гордость.'},
+  helm_steel:{name:'Стальной шлем',slot:'helm',rarity:'rare',icon:'helm',price:140,stats:{armor:4},desc:'С гребнем в виде крыла ворона.'},
+  boots_leather:{name:'Кожаные сапоги',slot:'boots',rarity:'common',icon:'boots',price:35,stats:{armor:1,agi:1},desc:'Стоптанные, но удобные.'},
+  boots_swift:{name:'Сапоги ветра',slot:'boots',rarity:'rare',icon:'boots',price:150,stats:{armor:2,agi:3},desc:'Шаг становится бесшумным.'},
+  shield_wood:{name:'Деревянный щит',slot:'shield',rarity:'common',icon:'shield',price:45,stats:{armor:3},desc:'Дуб, окованный железом.'},
+  shield_iron:{name:'Железный щит',slot:'shield',rarity:'rare',icon:'shield',price:140,stats:{armor:6},desc:'Выдержит удар тролля. Наверное.'},
+  amulet_ember:{name:'Амулет тлеющего угля',slot:'amulet',rarity:'rare',icon:'amulet',price:120,stats:{int:2},desc:'Тёплый на ощупь. Как сердце.'},
+  amulet_void:{name:'Амулет Пустоты',slot:'amulet',rarity:'epic',icon:'amulet',price:320,stats:{int:4},desc:'Тьма внутри смотрит в ответ.'},
+  ring_luck:{name:'Кольцо фортуны',slot:'ring',rarity:'rare',icon:'ring',price:110,stats:{luck:3},desc:'Удача любит смелых.'},
+  ring_power:{name:'Кольцо силы',slot:'ring',rarity:'rare',icon:'ring',price:110,stats:{str:3},desc:'Пальцы сжимаются сами.'},
+  heart_darkness:{name:'Сердце Тьмы',slot:'amulet',rarity:'epic',icon:'heart',price:0,relic:true,stats:{dmg:6,mdmg:6,hp:-20},desc:'Проклятая реликвия. Бьётся в такт вашему сердцу — и это пугает.'},
+  crown_fallen:{name:'Корона Падшего короля',slot:'helm',rarity:'legendary',icon:'crown',price:0,relic:true,stats:{str:3,agi:3,int:3,vit:3,luck:3,armor:5},desc:'Проклятая реликвия. Тяжёлая. Очень тяжёлая.'},
+  potion_s:{name:'Зелье здоровья',rarity:'common',icon:'potion',price:25,consumable:'heal',heal:0.4,desc:'Восстанавливает 40% здоровья.'},
+  potion_b:{name:'Большое зелье здоровья',rarity:'uncommon',icon:'potion',price:60,consumable:'heal',heal:0.75,desc:'Восстанавливает 75% здоровья.'},
+  potion_mana:{name:'Зелье маны',rarity:'common',icon:'mana',price:20,consumable:'mana',mana:0.5,desc:'Восстанавливает 50% маны.'},
+  elixir:{name:'Эликсир пепла',rarity:'rare',icon:'elixir',price:90,consumable:'healMana',heal:0.5,mana:0.5,desc:'Восстанавливает 50% здоровья и маны.'},
+  antidote:{name:'Противоядие',rarity:'common',icon:'poison',price:15,consumable:'cure',desc:'Снимает яд и горение.'},
+  herb_ash:{name:'Пепельная трава',rarity:'common',icon:'herb',price:8,herb:true,desc:'Растёт на пепелищах. Пахнет дымом.'},
+  herb_moon:{name:'Лунный цветок',rarity:'uncommon',icon:'moon',price:12,herb:true,desc:'Светится слабым серебром.'},
+  herb_fire:{name:'Огненный корень',rarity:'uncommon',icon:'root',price:15,herb:true,desc:'Тёплый, будто только из костра.'},
+  herb_shadow:{name:'Тень-гриб',rarity:'rare',icon:'mushroom',price:18,herb:true,desc:'Растёт там, куда не падает свет.'},
+};
+const SLOTS = {weapon:'Оружие',armor:'Броня',helm:'Шлем',boots:'Сапоги',shield:'Щит',amulet:'Амулет',ring:'Кольцо'};
+const SLOT_ICON = {weapon:'sword',armor:'armor',helm:'helm',boots:'boots',shield:'shield',amulet:'amulet',ring:'ring'};
+
+/* ================= ENEMIES ================= */
+const ENEMIES = {
+  wolf:{name:'Серый волк',type:'wolf',color:'#8a8f96',hp:32,dmg:7,armor:1,xp:22,gold:[3,9],lvl:1,weak:'Огонь',desc:'Голодный хищник Тёмного леса.',loot:[{id:'herb_ash',ch:.25}],attacks:[{name:'Укус',mul:1,ch:1}]},
+  spider:{name:'Пещерный паук',type:'spider',color:'#6b5a4a',hp:26,dmg:6,armor:0,xp:20,gold:[2,7],lvl:1,weak:'Огонь',desc:'Плетёт сети из пепла и паутины.',loot:[{id:'herb_moon',ch:.2}],attacks:[{name:'Укус',mul:.9,ch:.7},{name:'Ядовитый укус',mul:.7,ch:.3,dot:{dmg:.2,turns:2,name:'Яд'}}]},
+  cultist:{name:'Культист Пепла',type:'cultist',color:'#5a4a6b',hp:38,dmg:9,armor:2,xp:30,gold:[8,18],lvl:2,weak:'Сталь',desc:'Молится пеплу. Пепел не отвечает.',loot:[{id:'potion_s',ch:.15},{id:'herb_ash',ch:.3}],attacks:[{name:'Ритуальный удар',mul:1,ch:.7},{name:'Тёмная вспышка',mul:.8,ch:.3,magic:true}]},
+  skeleton:{name:'Скелет стражи',type:'skeleton',color:'#cfc7b4',hp:55,dmg:11,armor:4,xp:42,gold:[10,22],lvl:3,weak:'Дробящий удар',desc:'Всё ещё стоит на посту.',loot:[{id:'potion_s',ch:.2}],attacks:[{name:'Ржавый клинок',mul:1,ch:.8},{name:'Костяной удар',mul:1.2,ch:.2}]},
+  ghoul:{name:'Гуль',type:'ghoul',color:'#7a8a5a',hp:65,dmg:13,armor:3,xp:50,gold:[8,20],lvl:4,weak:'Огонь',desc:'Питается тем, что осталось от руин.',loot:[{id:'herb_shadow',ch:.25},{id:'antidote',ch:.15}],attacks:[{name:'Когти',mul:1,ch:.8},{name:'Раздирающий удар',mul:1.3,ch:.2}]},
+  wraith:{name:'Призрак',type:'wraith',color:'#9ab0c8',hp:48,dmg:14,armor:1,xp:58,gold:[15,30],lvl:4,weak:'Свет',desc:'Душа, что не нашла покоя.',loot:[{id:'potion_mana',ch:.25},{id:'herb_moon',ch:.2}],attacks:[{name:'Холодное касание',mul:1,ch:.7,magic:true},{name:'Завывание',mul:.7,ch:.3,magic:true,slow:.3}]},
+  golem:{name:'Каменный голем',type:'golem',color:'#8a7a68',hp:110,dmg:16,armor:9,xp:85,gold:[20,40],lvl:5,weak:'Лёд',desc:'Страж древнего храма. Не спит.',loot:[{id:'potion_b',ch:.15}],attacks:[{name:'Каменный кулак',mul:1,ch:.8},{name:'Сокрушительный удар',mul:1.4,ch:.2}]},
+  troll:{name:'Тролль',type:'troll',color:'#6a8a4a',hp:130,dmg:18,armor:6,xp:95,gold:[25,45],lvl:6,weak:'Огонь',desc:'Глуп, но очень, очень силён.',loot:[{id:'potion_b',ch:.2},{id:'herb_fire',ch:.25}],attacks:[{name:'Дубина',mul:1,ch:.8},{name:'Регенерация',mul:0,ch:.2,heal:.12}]},
+  witch:{name:'Ведьма болот',type:'witch',color:'#7a4a8a',hp:80,dmg:17,armor:3,xp:90,gold:[30,55],lvl:6,weak:'Сталь',desc:'Варит зелья из лунных цветов.',loot:[{id:'elixir',ch:.2},{id:'herb_moon',ch:.3}],attacks:[{name:'Проклятие',mul:1,ch:.6,magic:true},{name:'Ядовитое облако',mul:.7,ch:.4,magic:true,dot:{dmg:.25,turns:2,name:'Яд'}}]},
+  knight:{name:'Тёмный рыцарь',type:'knight',color:'#5a5f6b',hp:150,dmg:20,armor:12,xp:130,gold:[40,75],lvl:8,weak:'Магия',desc:'Клятва, данная пеплу, сильнее смерти.',loot:[{id:'steel_blade',ch:.12},{id:'potion_b',ch:.25}],attacks:[{name:'Клинок тьмы',mul:1,ch:.75},{name:'Тёмный разрез',mul:1.3,ch:.25,magic:true}]},
+  demon:{name:'Демон пепла',type:'demon',color:'#a04a3a',hp:140,dmg:22,armor:8,xp:140,gold:[45,80],lvl:9,weak:'Свет',desc:'Рождён из углей старого трона.',loot:[{id:'elixir',ch:.25},{id:'herb_fire',ch:.3}],attacks:[{name:'Огненные когти',mul:1,ch:.7},{name:'Пламя бездны',mul:1.2,ch:.3,magic:true}]},
+  dragon:{name:'Пепельный дракон',type:'dragon',color:'#8a6a4a',hp:220,dmg:24,armor:10,xp:220,gold:[80,140],lvl:10,weak:'Лёд',desc:'Гнездится в руинах цитадели.',loot:[{id:'mythril_blade',ch:.18},{id:'elixir',ch:.3}],attacks:[{name:'Когти',mul:1,ch:.6},{name:'Огненное дыхание',mul:1.35,ch:.4,magic:true}]},
+  titan:{name:'Каменный титан',type:'titan',color:'#9a8a76',hp:300,dmg:24,armor:14,xp:380,gold:[120,200],lvl:8,boss:true,weak:'Лёд',desc:'Страж Затонувшего храма. Просыпается от шагов.',loot:[{id:'mythril_armor',ch:.25},{id:'potion_b',ch:.4}],
+    attacks:[{name:'Каменный кулак',mul:1,ch:.7},{name:'Сокрушение',mul:1.4,ch:.3}],
+    phases:[
+      {at:.66,name:'Ярость титана',color:'#b09a80',attacks:[{name:'Каменный кулак',mul:1,ch:.6},{name:'Сокрушение',mul:1.4,ch:.25},{name:'Землетрясение',mul:1.1,ch:.15,magic:true}]},
+      {at:.33,name:'Ярость пробуждена',color:'#c8a06a',attacks:[{name:'Сокрушение',mul:1.4,ch:.45},{name:'Землетрясение',mul:1.2,ch:.35,magic:true},{name:'Ярость титана',mul:1.6,ch:.2}]},
+    ]},
+  king:{name:'Король Пепла',type:'king',color:'#6b6f7a',hp:520,dmg:30,armor:16,xp:800,gold:[300,500],lvl:12,boss:true,weak:'Свет',desc:'Тот, кто предал королевство. Теперь он — его пепел.',loot:[{id:'crown_fallen',ch:1},{id:'reaper_blade',ch:.5}],
+    attacks:[{name:'Клинок короля',mul:1,ch:.7},{name:'Пепельная волна',mul:1.25,ch:.3,magic:true}],
+    phases:[
+      {at:.66,name:'Рыцарь пепла',color:'#7a7f8a',attacks:[{name:'Клинок короля',mul:1,ch:.6},{name:'Пепельная волна',mul:1.25,ch:.25,magic:true},{name:'Клятва пепла',mul:1.4,ch:.15}]},
+      {at:.33,name:'Владыка углей',color:'#a05a3a',attacks:[{name:'Пепельная волна',mul:1.3,ch:.4,magic:true},{name:'Клятва пепла',mul:1.45,ch:.35},{name:'Корона тьмы',mul:1.6,ch:.25,magic:true}]},
+    ]},
+};
+
+/* ================= LOCATIONS ================= */
+const LOCS = {
+  village:{name:'Деревня Пепла',icon:'home',lvl:1,hub:true,desc:'Последняя деревня. Таверна, лавка и алхимик ещё работают.',places:['tavern','shop','alchemy']},
+  forest:{name:'Тёмный лес',icon:'tree',lvl:1,desc:'Деревья черны от сажи. Волки и культисты.',enemies:['wolf','spider','cultist'],herbs:['herb_ash','herb_moon']},
+  ruins:{name:'Руины Старого королевства',icon:'ruins',lvl:3,desc:'Стены помнят коронацию. Теперь — только скелеты.',enemies:['skeleton','ghoul','wraith'],herbs:['herb_moon','herb_shadow']},
+  dungeon:{name:'Затонувший храм',icon:'cave',lvl:5,dungeon:true,desc:'Подземелье под руинами. В глубине — Каменный титан.',enemies:['golem','troll','witch'],herbs:['herb_fire','herb_shadow']},
+  citadel:{name:'Цитадель Пепла',icon:'castle',lvl:8,desc:'Тронный холм. Здесь ждёт Король Пепла.',enemies:['knight','demon','dragon'],herbs:['herb_fire']},
+};
+const PLACES = {
+  tavern:{name:'Таверна «Тлеющий уголёк»',icon:'tavern',desc:'Тёплый свет, горячий суп, тихие слухи.'},
+  shop:{name:'Лавка торговца',icon:'shop',desc:'Всё, что уцелело после пожара.'},
+  alchemy:{name:'Алхимическая лавка',icon:'flask',desc:'Зелья, травы и странные запахи.'},
+};
+const RECIPES = [
+  {out:'potion_s',need:{herb_ash:2}},
+  {out:'potion_mana',need:{herb_moon:2}},
+  {out:'antidote',need:{herb_shadow:1}},
+  {out:'elixir',need:{herb_ash:1,herb_moon:1,herb_fire:1}},
+  {out:'potion_b',need:{herb_ash:2,herb_fire:1}},
+];
+const CITADEL = {
+  forge:{name:'Кузница',icon:'hammer',desc:'+2 к физическому урону за уровень',max:5,cost:l=>80*(l+1)},
+  chapel:{name:'Часовня',icon:'cross',desc:'+15 к максимальному здоровью',max:5,cost:l=>70*(l+1)},
+  library:{name:'Библиотека',icon:'book',desc:'+10% к получаемому опыту',max:5,cost:l=>90*(l+1)},
+  tower:{name:'Алхимическая башня',icon:'tower',desc:'Зелья лечат на +10% сильнее',max:5,cost:l=>85*(l+1)},
+  walls:{name:'Стены цитадели',icon:'wall',desc:'+2 к броне за уровень',max:5,cost:l=>75*(l+1)},
+};
+const ACHS = [
+  {id:'first_blood',name:'Первая кровь',desc:'Победить в первом бою',reward:30,check:s=>s.stats.kills>=1},
+  {id:'kills50',name:'Жнец пепла',desc:'Одержать 50 побед',reward:250,check:s=>s.stats.kills>=50},
+  {id:'kills150',name:'Гроза пепла',desc:'Одержать 150 побед',reward:700,check:s=>s.stats.kills>=150},
+  {id:'level10',name:'Ветеран',desc:'Достичь 10 уровня',reward:400,check:s=>s.char.level>=10},
+  {id:'boss_titan',name:'Страж повержен',desc:'Победить Каменного титана',reward:350,check:s=>!!s.flags.bossTitan},
+  {id:'boss_king',name:'Король пепла',desc:'Победить Короля Пепла',reward:1500,check:s=>!!s.flags.bossKing},
+  {id:'rich',name:'Казначей',desc:'Накопить 5000 золота',reward:250,check:s=>s.char.gold>=5000},
+  {id:'relic',name:'Охотник за реликвиями',desc:'Найти проклятую реликвию',reward:350,check:s=>s.relics.length>=1},
+  {id:'dungeon',name:'Исследователь',desc:'Пройти Затонувший храм',reward:300,check:s=>!!s.flags.dungeonDone},
+  {id:'crit100',name:'Смертоносный',desc:'Нанести 100 критических ударов',reward:300,check:s=>s.stats.crits>=100},
+  {id:'alchemist',name:'Алхимик',desc:'Создать 10 зелий',reward:200,check:s=>s.stats.brewed>=10},
+  {id:'explorer',name:'Странник',desc:'Посетить все локации',reward:300,check:s=>Object.keys(LOCS).every(k=>s.map.visited.includes(k))},
+];
+const RUMORS = [
+  'Говорят, в Затопленном храме спит Каменный титан. Не буди его.',
+  'Король Пепла когда-то был человеком. Хорошим человеком.',
+  'Лунный цветок светится только в полнолуние. Или когда рядом смерть.',
+  'Тёмные рыцари цитадели не чувствуют боли. Только долг.',
+  'Если услышишь пение в руинах — это призрак. Не подходи.',
+  'Клинок Жнеца шепчет имена. Не слушай его.',
+  'Деревня Пепла стоит, пока горит таверна. Так старики говорят.',
+  'Драконы гнездятся в цитадели. Их чешуя — из пепла.',
+];
+/* ================= STATE / SAVE ================= */
+const SAVE_KEY = 'ashKingdomSaveV1';
+let S = null;
+
+function defaultState(){
+  return {
+    v:1, created:Date.now(),
+    char:{name:'Странник',race:'human',cls:'warrior',level:1,xp:0,hp:1,mana:1,gold:40,str:0,agi:0,int:0,vit:0,luck:0,points:0},
+    inv:[], equip:{weapon:null,armor:null,helm:null,boots:null,shield:null,amulet:null,ring:null},
+    map:{loc:'village',visited:['village']},
+    bestiary:{}, relics:[], ach:[],
+    citadel:{forge:0,chapel:0,library:0,tower:0,walls:0},
+    flags:{}, stats:{kills:0,deaths:0,crits:0,brewed:0,goldEarned:0,explored:0},
+    settings:{fx:true}, foodBuff:false,
+  };
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const data = JSON.parse(raw);
+    if(!data || !data.char) return null;
+    const d = defaultState();
+    const merged = Object.assign({}, d, data);
+    merged.char = Object.assign({}, d.char, data.char);
+    merged.map = Object.assign({}, d.map, data.map);
+    merged.citadel = Object.assign({}, d.citadel, data.citadel);
+    merged.stats = Object.assign({}, d.stats, data.stats);
+    merged.settings = Object.assign({}, d.settings, data.settings);
+    merged.flags = data.flags || {};
+    merged.equip = Object.assign({}, d.equip, data.equip);
+    return merged;
+  }catch(e){ return null; }
+}
+function xpNext(level){ return Math.round(80 * Math.pow(level, 1.45)); }
+
+/* ================= DERIVED STATS ================= */
+function equipStats(){
+  const out = {dmg:0,mdmg:0,armor:0,str:0,agi:0,int:0,vit:0,luck:0,crit:0,hp:0};
+  for(const slot in S.equip){
+    const id = S.equip[slot]; if(!id) continue;
+    const it = ITEMS[id]; if(!it || !it.stats) continue;
+    for(const k in it.stats) out[k] = (out[k]||0) + it.stats[k];
+  }
+  return out;
+}
+function stats(){
+  const c = S.char, race = RACES[c.race], eq = equipStats(), cit = S.citadel;
+  const str = c.str + (race.mods.str||0) + eq.str;
+  const agi = c.agi + (race.mods.agi||0) + eq.agi;
+  const int = c.int + (race.mods.int||0) + eq.int;
+  const vit = c.vit + (race.mods.vit||0) + eq.vit;
+  const luck = c.luck + (race.mods.luck||0) + eq.luck;
+  let maxHp = Math.round((50 + vit*10 + c.level*6 + cit.chapel*15 + eq.hp) * (race.hpMul||1));
+  if(S.foodBuff) maxHp = Math.round(maxHp * 1.10);
+  const maxMana = Math.round(20 + int*4 + c.level*2);
+  const phys = Math.round(4 + str*1.6 + eq.dmg + cit.forge*2);
+  const magic = Math.round(2 + int*2.2 + eq.mdmg);
+  let armor = Math.round((eq.armor + vit*0.4 + cit.walls*2) * (race.armorMul||1));
+  const dodge = Math.min(45, Math.round(agi*0.7 + (race.dodge||0)));
+  const crit = Math.min(50, Math.round(5 + agi*0.25 + luck*0.3 + (race.crit||0) + eq.crit));
+  return {str,agi,int,vit,luck,maxHp,maxMana,phys,magic,armor,dodge,crit,eq};
+}
+function clampVitals(){
+  const st = stats();
+  S.char.hp = Math.max(0, Math.min(st.maxHp, S.char.hp));
+  S.char.mana = Math.max(0, Math.min(st.maxMana, S.char.mana));
+}
+
+/* ================= INVENTORY ================= */
+function countItem(id){ const e = S.inv.find(i=>i.id===id); return e ? e.n : 0; }
+function addItem(id, n){
+  n = n || 1;
+  const e = S.inv.find(i=>i.id===id);
+  if(e) e.n += n; else S.inv.push({id, n});
+  const it = ITEMS[id];
+  if(it && it.relic && !S.relics.includes(id)) S.relics.push(id);
+  save(); renderHUD();
+  if(currentTab==='inv') renderInv();
+  if(currentTab==='hero') renderHero();
+}
+function removeItem(id, n){
+  n = n || 1;
+  const i = S.inv.findIndex(x=>x.id===id);
+  if(i<0) return false;
+  S.inv[i].n -= n;
+  if(S.inv[i].n<=0) S.inv.splice(i,1);
+  save(); renderHUD();
+  return true;
+}
+function equipItem(id){
+  const it = ITEMS[id]; if(!it || !it.slot) return;
+  const slot = it.slot;
+  if(S.equip[slot]) addItem(S.equip[slot], 1);
+  S.equip[slot] = id;
+  removeItem(id, 1);
+  clampVitals(); save();
+  toast(`${it.name} — надето`);
+  fxBurstAt('#f-player', '#d9a441', 10);
+  renderHero(); renderInv();
+}
+function unequipItem(slot){
+  const id = S.equip[slot]; if(!id) return;
+  S.equip[slot] = null;
+  addItem(id, 1);
+  clampVitals(); save();
+  toast(`${ITEMS[id].name} — снято`);
+  renderHero(); renderInv();
+}
+function useItem(id){
+  const it = ITEMS[id]; if(!it || !it.consumable) return false;
+  const st = stats();
+  const towerMul = 1 + S.citadel.tower*0.10;
+  if(it.consumable==='heal'){
+    const amt = Math.round(st.maxHp * it.heal * towerMul);
+    if(S.char.hp >= st.maxHp){ toast('Здоровье уже полное', true); return false; }
+    S.char.hp = Math.min(st.maxHp, S.char.hp + amt);
+    toast(`+${amt} здоровья`);
+  } else if(it.consumable==='mana'){
+    const amt = Math.round(st.maxMana * it.mana * towerMul);
+    if(S.char.mana >= st.maxMana){ toast('Мана уже полная', true); return false; }
+    S.char.mana = Math.min(st.maxMana, S.char.mana + amt);
+    toast(`+${amt} маны`);
+  } else if(it.consumable==='healMana'){
+    const h = Math.round(st.maxHp * it.heal * towerMul), m = Math.round(st.maxMana * it.mana * towerMul);
+    S.char.hp = Math.min(st.maxHp, S.char.hp + h);
+    S.char.mana = Math.min(st.maxMana, S.char.mana + m);
+    toast(`+${h} здоровья, +${m} маны`);
+  } else if(it.consumable==='cure'){
+    if(CB && CB.effects.dot){ CB.effects.dot = null; toast('Эффекты сняты'); }
+    else { toast('Негативных эффектов нет', true); return false; }
+  }
+  removeItem(id, 1);
+  save(); renderHUD(); renderHero();
+  return true;
+}
+
+/* ================= PROGRESSION ================= */
+function gainXP(n){
+  const mul = 1 + S.citadel.library*0.10;
+  n = Math.round(n * mul);
+  S.char.xp += n;
+  let leveled = false;
+  while(S.char.xp >= xpNext(S.char.level)){
+    S.char.xp -= xpNext(S.char.level);
+    S.char.level++;
+    S.char.points += 2;
+    leveled = true;
+  }
+  if(leveled){
+    const st = stats();
+    S.char.hp = Math.min(st.maxHp, S.char.hp + Math.round(st.maxHp*0.5));
+    S.char.mana = st.maxMana;
+    toast(`Уровень повышен! Теперь ${S.char.level} (+2 очка характеристик)`);
+    fxBurstAt('#f-player', '#a5c65a', 22);
+    checkAch();
+  }
+  save(); renderHUD();
+}
+function gainGold(n){
+  S.char.gold += n;
+  S.stats.goldEarned += n;
+  save(); renderHUD();
+  checkAch();
+}
+function checkAch(){
+  let changed = false;
+  for(const a of ACHS){
+    if(S.ach.includes(a.id)) continue;
+    try{ if(a.check(S)){ S.ach.push(a.id); S.char.gold += a.reward; changed = true;
+      toast(`Достижение: «${a.name}» (+${a.reward} золота)`);
+      document.getElementById('dot-menu').classList.add('on');
+    }}catch(e){}
+  }
+  if(changed){ save(); renderHUD(); }
+}
+
+/* ================= UI HELPERS ================= */
+const $ = sel => document.querySelector(sel);
+let toastTimer = null;
+function toast(msg, bad){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = bad ? 'bad on' : 'on';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 2600);
+}
+function openModal(html){ $('#modal').innerHTML = html; $('#modal-wrap').classList.add('on'); }
+function closeModal(){ $('#modal-wrap').classList.remove('on'); }
+$('#modal-wrap').addEventListener('click', e=>{ if(e.target.id==='modal-wrap') closeModal(); });
+function statLine(it){
+  const parts = [];
+  const s = it.stats || {};
+  if(s.dmg) parts.push(`Физ. урон <b>+${s.dmg}</b>`);
+  if(s.mdmg) parts.push(`Маг. урон <b>+${s.mdmg}</b>`);
+  if(s.armor) parts.push(`Броня <b>+${s.armor}</b>`);
+  if(s.str) parts.push(`Сила <b>+${s.str}</b>`);
+  if(s.agi) parts.push(`Ловкость <b>+${s.agi}</b>`);
+  if(s.int) parts.push(`Интеллект <b>+${s.int}</b>`);
+  if(s.vit) parts.push(`Выносливость <b>+${s.vit}</b>`);
+  if(s.luck) parts.push(`Удача <b>+${s.luck}</b>`);
+  if(s.crit) parts.push(`Крит <b>+${s.crit}%</b>`);
+  if(s.hp) parts.push(`Здоровье <b>${s.hp>0?'+':''}${s.hp}</b>`);
+  return parts.length ? `<div class="stat-line">${parts.join(' · ')}</div>` : '';
+}
+function itemCardHTML(id, rightHTML){
+  const it = ITEMS[id];
+  return `<div class="card r-${it.rarity}"><div class="row">
+    <span style="color:var(--rc)">${icon(it.icon,36)}</span>
+    <div class="grow"><h5>${it.name} ${it.relic?'<span class="tag relic">Реликвия</span>':''}</h5>
+    <div class="item-rarity">${RARITY_NAME[it.rarity]}</div>
+    ${statLine(it)}<div class="desc">${it.desc||''}</div></div>
+    <div>${rightHTML||''}</div></div></div>`;
+}
+function itemModal(id, source){
+  const it = ITEMS[id];
+  let btns = '';
+  if(it.slot && source==='inv') btns += `<button class="btn primary" onclick="equipItem('${id}');closeModal()">${icon('check')}Надеть</button> `;
+  if(it.slot && source==='equip') btns += `<button class="btn" onclick="unequipItem('${it.slot}');closeModal()">${icon('x')}Снять</button> `;
+  if(it.consumable) btns += `<button class="btn primary" onclick="if(useItem('${id}'))closeModal()">${icon('potion')}Использовать</button> `;
+  if(source==='inv' && !it.herb && it.price>0) btns += `<button class="btn" onclick="sellItem('${id}');closeModal()">${icon('coin')}Продать за ${Math.max(1,Math.round(it.price*0.5))}</button> `;
+  openModal(`<h3>${it.name}</h3>
+    <div class="item-rarity r-${it.rarity}">${RARITY_NAME[it.rarity]}${it.slot?` · ${SLOTS[it.slot]}`:''}${it.relic?' · Проклятая реликвия':''}</div>
+    <div style="text-align:center;margin:10px 0;color:var(--rc,var(--r-common))">${icon(it.icon,64)}</div>
+    ${statLine(it)}<p class="muted">${it.desc||''}</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${btns}<button class="btn ghost" onclick="closeModal()">Закрыть</button></div>`);
+}
+function sellItem(id){
+  const it = ITEMS[id];
+  if(!removeItem(id,1)) return;
+  const price = Math.max(1, Math.round(it.price*0.5));
+  gainGold(price);
+  toast(`Продано: ${it.name} (+${price})`);
+  if(currentTab==='inv') renderInv();
+}
+
+/* ================= HUD / TABS ================= */
+let currentTab = 'hero';
+function renderHUD(){
+  if(!S) return;
+  const st = stats();
+  $('#hud').innerHTML = `
+    <span class="chip lvl">${icon('star',14)} Ур. ${S.char.level}</span>
+    <span class="chip hp">${icon('heart',14)} ${Math.ceil(S.char.hp)}/${st.maxHp}</span>
+    <span class="chip mana">${icon('mana',14)} ${Math.ceil(S.char.mana)}/${st.maxMana}</span>
+    <span class="chip gold">${icon('coin',14)} ${S.char.gold}</span>`;
+}
+function showTab(name){
+  currentTab = name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('#scr-'+name).classList.add('active');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
+  if(name==='hero') renderHero();
+  if(name==='inv') renderInv();
+  if(name==='map') renderMap();
+  if(name==='bestiary') renderBestiary();
+  if(name==='menu') renderMenu();
+  $('#main').scrollTop = 0;
+}
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.querySelector('.ic').innerHTML = icon({hero:'hero',inv:'bag',map:'map',bestiary:'book',menu:'menu'}[b.dataset.tab], 23);
+  b.addEventListener('click', ()=>{ showTab(b.dataset.tab); if(b.dataset.tab==='menu') $('#dot-menu').classList.remove('on'); });
+});
+
+/* ================= HERO SCREEN ================= */
+function heroSVG(){
+  const eq = S.equip;
+  const armorIt = eq.armor ? ITEMS[eq.armor] : null;
+  const armorColor = armorIt ? ({common:'#7a6a52',uncommon:'#6a7a4a',rare:'#4a6a8a',epic:'#7a4a8a',legendary:'#b07a3a'}[armorIt.rarity]) : '#5a5044';
+  const helmIt = eq.helm ? ITEMS[eq.helm] : null;
+  const weapIt = eq.weapon ? ITEMS[eq.weapon] : null;
+  const shieldIt = eq.shield ? ITEMS[eq.shield] : null;
+  const skin = '#c9a87e';
+  let weapon = '';
+  if(weapIt){
+    if(weapIt.icon==='staff') weapon = `<path d="M86 58 L96 18" stroke="#8a6a3a" stroke-width="3.5"/><circle cx="97" cy="15" r="4.5" fill="#d9a441" stroke="none"/>`;
+    else if(weapIt.icon==='dagger') weapon = `<path d="M86 62 L96 48" stroke="#cfd4da" stroke-width="4"/><path d="M82 64 L88 58" stroke="#8a6a3a" stroke-width="3"/>`;
+    else weapon = `<path d="M86 60 L98 30" stroke="#cfd4da" stroke-width="4"/><path d="M82 62 L90 56" stroke="#d9a441" stroke-width="3.5"/>`;
+  }
+  const shield = shieldIt ? `<path d="M14 62 L26 58 V78 C26 86 20 90 14 92 C8 90 2 86 2 78 V58 Z" transform="translate(4,0)" fill="#8a7a5a" stroke="#d9a441" stroke-width="1.5"/>` : '';
+  const helm = helmIt ? `<path d="M38 26 a12 12 0 0 1 24 0 v4 h-24 Z" fill="#9aa2ac" stroke="#d9a441" stroke-width="1.5"/><path d="M50 14 v-6" stroke="#d9a441" stroke-width="2.5"/>` : '';
+  return `<svg viewBox="0 0 100 120" aria-hidden="true">
+    <circle cx="50" cy="26" r="11" fill="${skin}"/>
+    <path d="M39 24 a11 11 0 0 1 22 0 l-4 -2 a8 8 0 0 0 -14 0 Z" fill="#3a2c1c"/>
+    ${helm}
+    <path d="M36 40 h28 l4 10 v30 h-36 v-30 Z" fill="${armorColor}" stroke="#0d0b09" stroke-width="1.5"/>
+    <path d="M36 42 L24 58 l4 4 10 -12 M64 42 L76 58 l-4 4 -10 -12" fill="${armorColor}" stroke="#0d0b09" stroke-width="1.5"/>
+    <path d="M40 80 h8 v30 h-8 Z M52 80 h8 v30 h-8 Z" fill="#4a3a28" stroke="#0d0b09" stroke-width="1.5"/>
+    <path d="M38 110 h10 M52 110 h10" stroke="#2a2016" stroke-width="4"/>
+    ${shield}${weapon}
+    <circle cx="46" cy="26" r="1.6" fill="#1a1208"/><circle cx="54" cy="26" r="1.6" fill="#1a1208"/>
+  </svg>`;
+}
+function renderHero(){
+  const st = stats(), c = S.char;
+  const race = RACES[c.race], cls = CLASSES[c.cls];
+  const xpPct = Math.min(100, Math.round(c.xp / xpNext(c.level) * 100));
+  const statRow = (key, label, val) => `<div class="kv"><span class="k">${label}</span>
+    <span class="v">${val} ${c.points>0?`<button class="btn sm" style="padding:1px 8px;margin-left:4px" onclick="allocStat('${key}')">+</button>`:''}</span></div>`;
+  const skills = cls.skills.map(id=>{
+    const sk = SKILLS[id];
+    const unlocked = c.level >= sk.lvl;
+    return `<div class="card"><div class="row"><span style="color:var(--mana2)">${icon(sk.icon,30)}</span>
+      <div class="grow"><h5>${sk.name} ${unlocked?'':`<span class="tag">${icon('lock',10)} ур. ${sk.lvl}</span>`}</h5>
+      <div class="desc">${sk.desc} · Мана: ${sk.mana}</div></div></div></div>`;
+  }).join('');
+  $('#scr-hero').innerHTML = `
+    <div class="panel">
+      <div class="hero-top">
+        <div class="paperdoll"><div class="stage">${heroSVG()}</div>
+          <div class="slot-tag">${S.equip.weapon?`<b>${ITEMS[S.equip.weapon].name}</b>`:'Без оружия'}</div></div>
+        <div class="hero-info">
+          <div class="hero-name">${c.name}</div>
+          <div class="hero-sub">${race.name} · ${cls.name} · Ур. ${c.level}</div>
+          <div class="bar-label"><span>Здоровье</span><b>${Math.ceil(c.hp)} / ${st.maxHp}</b></div>
+          <div class="bar hp"><i style="width:${Math.round(c.hp/st.maxHp*100)}%"></i></div>
+          <div class="bar-label"><span>Мана</span><b>${Math.ceil(c.mana)} / ${st.maxMana}</b></div>
+          <div class="bar mana"><i style="width:${Math.round(c.mana/st.maxMana*100)}%"></i></div>
+          <div class="bar-label"><span>Опыт</span><b>${c.xp} / ${xpNext(c.level)}</b></div>
+          <div class="bar xp"><i style="width:${xpPct}%"></i></div>
+          ${S.foodBuff?'<div style="margin-top:6px"><span class="tag buff">Сытая трапеза +10% здоровья</span></div>':''}
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-grid">
+        <span class="k">Сила</span><span class="v">${st.str}</span>
+        <span class="k">Ловкость</span><span class="v">${st.agi}</span>
+        <span class="k">Интеллект</span><span class="v">${st.int}</span>
+        <span class="k">Выносливость</span><span class="v">${st.vit}</span>
+        <span class="k">Удача</span><span class="v">${st.luck}</span>
+        <span class="k">Физ. урон</span><span class="v">${st.phys}</span>
+        <span class="k">Маг. урон</span><span class="v">${st.magic}</span>
+        <span class="k">Броня</span><span class="v">${st.armor}</span>
+        <span class="k">Уклонение</span><span class="v">${st.dodge}%</span>
+        <span class="k">Крит</span><span class="v">${st.crit}%</span>
+      </div>
+      ${c.points>0?`<div class="panel" style="margin-top:10px;border-color:var(--gold)">
+        <div class="row between"><b>Очков характеристик: ${c.points}</b><span class="muted small">Нажмите + рядом с характеристикой</span></div>
+        ${statRow('str','Сила',c.str+race.mods.str)}${statRow('agi','Ловкость',c.agi+race.mods.agi)}
+        ${statRow('int','Интеллект',c.int+race.mods.int)}${statRow('vit','Выносливость',c.vit+race.mods.vit)}
+        ${statRow('luck','Удача',c.luck+race.mods.luck)}</div>`:''}
+      <div class="muted small" style="margin-top:8px">${race.trait} · ${cls.desc}</div>
+    </div>
+    <div class="panel"><h3 class="sub" style="margin-top:0">Экипировка</h3>
+      <div class="equip-slots">${Object.keys(SLOTS).map(slot=>{
+        const id = S.equip[slot];
+        if(!id) return `<div class="slot empty" onclick="showTab('inv')">${icon(SLOT_ICON[slot],30)}<div class="nm">${SLOTS[slot]}</div><div>пусто</div></div>`;
+        const it = ITEMS[id];
+        return `<div class="slot filled r-${it.rarity}" onclick="itemModal('${id}','equip')"><span style="color:var(--rc)">${icon(it.icon,30)}</span><div class="nm">${it.name}</div><div>${SLOTS[slot]}</div></div>`;
+      }).join('')}</div>
+    </div>
+    <div class="panel"><h3 class="sub" style="margin-top:0">Навыки</h3>${skills}</div>`;
+}
+function allocStat(key){
+  if(S.char.points<=0) return;
+  S.char.points--; S.char[key]++;
+  clampVitals(); save(); renderHero(); renderHUD();
+  toast('Характеристика повышена');
+}
+
+/* ================= INVENTORY ================= */
+function renderInv(){
+  const cells = S.inv.map(e=>{
+    const it = ITEMS[e.id];
+    return `<div class="inv-cell r-${it.rarity}" onclick="itemModal('${e.id}','inv')">
+      <span class="qty">${e.n>1?'×'+e.n:''}</span>
+      <span style="color:var(--rc)">${icon(it.icon,34)}</span><div class="nm">${it.name}</div></div>`;
+  }).join('');
+  $('#scr-inv').innerHTML = `<h2 class="sec">Рюкзак</h2>
+    <div class="panel"><div class="inv-grid">${cells || '<div class="empty-note">Пусто. Пепел не терпит пустоты.</div>'}</div></div>
+    <p class="muted small">Нажмите на предмет, чтобы надеть, использовать или продать.</p>`;
+}
+
+/* ================= MAP ================= */
+function renderMap(){
+  const cur = S.map.loc;
+  const locs = Object.keys(LOCS).map(id=>{
+    const L = LOCS[id];
+    const isCur = id===cur;
+    const visited = S.map.visited.includes(id);
+    let acts = '';
+    if(isCur){
+      if(L.hub) acts = `<button class="btn sm" onclick="openPlaceMenu()">Места</button>`;
+      else if(L.dungeon) acts = `<button class="btn sm primary" onclick="enterDungeon()">Войти</button><button class="btn sm" onclick="explore('${id}')">Исследовать</button>`;
+      else acts = `<button class="btn sm primary" onclick="explore('${id}')">Исследовать</button>`;
+    } else {
+      acts = `<button class="btn sm" onclick="travel('${id}')">Идти</button>`;
+    }
+    return `<div class="loc ${isCur?'current':''}">
+      <div class="ic">${icon(L.icon,34)}</div>
+      <div class="grow"><h4>${L.name} ${isCur?'<span class="tag">Вы здесь</span>':''}</h4>
+      <div class="lvl">Рекомендуемый уровень: ${L.lvl}+</div>
+      <div class="desc">${L.desc}</div></div>
+      <div class="acts">${acts}</div></div>`;
+  }).join('');
+  $('#scr-map').innerHTML = `<h2 class="sec">Карта мира</h2>${locs}
+    <p class="muted small">Исследование: шанс встречи с врагом, трав, золота или находки. Путешествие восстанавливает ману.</p>`;
+}
+function travel(id){
+  if(S.map.loc===id) return;
+  S.map.loc = id;
+  if(!S.map.visited.includes(id)) S.map.visited.push(id);
+  const st = stats(); S.char.mana = st.maxMana;
+  save(); renderMap(); renderHUD();
+  toast(`Вы прибыли: ${LOCS[id].name}`);
+  checkAch();
+}
+function explore(locId){
+  S.stats.explored++;
+  const L = LOCS[locId];
+  const roll = Math.random();
+  if(roll < 0.62){
+    const eid = L.enemies[Math.floor(Math.random()*L.enemies.length)];
+    startCombat(eid, {loc:locId});
+  } else if(roll < 0.82 && L.herbs){
+    const hid = L.herbs[Math.floor(Math.random()*L.herbs.length)];
+    addItem(hid, 1 + (Math.random()<0.4?1:0));
+    toast(`Найдено: ${ITEMS[hid].name}`);
+  } else if(roll < 0.93){
+    const g = 5 + Math.floor(Math.random()*20) + S.char.level*2;
+    gainGold(g);
+    toast(`Найден тайник: +${g} золота`);
+  } else {
+    const pid = Math.random()<0.5 ? 'potion_s' : 'potion_mana';
+    addItem(pid, 1);
+    toast(`Найдено: ${ITEMS[pid].name}`);
+  }
+  save();
+}
+function openPlaceMenu(){
+  openModal(`<h3>Деревня Пепла</h3><p class="muted">Куда пойдём?</p>
+    <div style="display:grid;gap:8px;margin-top:8px">
+    <button class="btn block" onclick="closeModal();openTavern()">${icon('tavern')} Таверна «Тлеющий уголёк»</button>
+    <button class="btn block" onclick="closeModal();openShop()">${icon('shop')} Лавка торговца</button>
+    <button class="btn block" onclick="closeModal();openAlchemy()">${icon('flask')} Алхимическая лавка</button>
+    <button class="btn block" onclick="closeModal();openCitadel()">${icon('castle')} Восстановление цитадели</button>
+    <button class="btn ghost block" onclick="closeModal()">Закрыть</button></div>`);
+}
+
+/* ================= SHOP ================= */
+const SHOP_STOCK = ['rusty_sword','iron_sword','steel_blade','mythril_blade','fire_blade','apprentice_staff','adept_staff','arch_staff','void_staff','dagger','shadow_dagger','leather_armor','chainmail','steel_armor','mythril_armor','guardian_armor','helm_iron','helm_steel','boots_leather','boots_swift','shield_wood','shield_iron','amulet_ember','amulet_void','ring_luck','ring_power','potion_s','potion_b','potion_mana','elixir','antidote'];
+function openShop(){
+  const rows = SHOP_STOCK.map(id=>{
+    const it = ITEMS[id];
+    const afford = S.char.gold >= it.price;
+    return itemCardHTML(id, `<div class="price">${icon('coin',14)} ${it.price}</div>
+      <button class="btn sm primary" ${afford?'':'disabled'} onclick="buyItem('${id}')">Купить</button>`);
+  }).join('');
+  openModal(`<h3>Лавка торговца</h3><p class="muted">Ваше золото: <b style="color:var(--gold2)">${S.char.gold}</b></p>${rows}
+    <button class="btn ghost block" onclick="closeModal()">Уйти</button>`);
+}
+function buyItem(id){
+  const it = ITEMS[id];
+  if(S.char.gold < it.price){ toast('Не хватает золота', true); return; }
+  S.char.gold -= it.price;
+  addItem(id, 1);
+  save(); renderHUD();
+  toast(`Куплено: ${it.name}`);
+  openShop();
+}
+
+/* ================= TAVERN ================= */
+function openTavern(){
+  const st = stats();
+  const restCost = 15 + S.char.level*3;
+  const mealCost = 12 + S.char.level*2;
+  openModal(`<h3>Таверна «Тлеющий уголёк»</h3>
+    <p class="muted">Тёплый свет, горячий суп. Здоровье: <b>${Math.ceil(S.char.hp)}/${st.maxHp}</b></p>
+    <div style="display:grid;gap:8px;margin-top:8px">
+    <button class="btn primary block" ${S.char.gold>=restCost?'':'disabled'} onclick="tavernRest(${restCost})">${icon('rest')} Отдых — полное восстановление (${restCost} золота)</button>
+    <button class="btn block" ${S.char.gold>=mealCost?'':'disabled'} onclick="tavernMeal(${mealCost})">${icon('eat')} Сытый ужин — +10% здоровья до следующего отдыха (${mealCost} золота)</button>
+    <button class="btn block" onclick="tavernRumor()">${icon('talk')} Послушать слухи</button>
+    <button class="btn ghost block" onclick="closeModal()">Уйти</button></div>`);
+}
+function tavernRest(cost){
+  if(S.char.gold<cost) return;
+  S.char.gold -= cost;
+  const st = stats();
+  S.char.hp = st.maxHp; S.char.mana = st.maxMana;
+  S.foodBuff = false;
+  save(); renderHUD(); closeModal();
+  toast('Вы выспались. Силы возвращены.');
+  fxBurstAt('#app', '#a5c65a', 14);
+}
+function tavernMeal(cost){
+  if(S.char.gold<cost) return;
+  S.char.gold -= cost;
+  S.foodBuff = true;
+  clampVitals(); save(); renderHUD(); closeModal();
+  toast('Сытый ужин: +10% к здоровью');
+}
+function tavernRumor(){
+  const r = RUMORS[Math.floor(Math.random()*RUMORS.length)];
+  openModal(`<h3>Слухи</h3><p class="muted" style="font-size:15px">«${r}»</p>
+    <button class="btn ghost block" onclick="closeModal()">Понятно</button>`);
+}
+
+/* ================= ALCHEMY ================= */
+function openAlchemy(){
+  const rows = RECIPES.map((r,i)=>{
+    const out = ITEMS[r.out];
+    const need = Object.entries(r.need);
+    const can = need.every(([id,n])=>countItem(id)>=n);
+    const needStr = need.map(([id,n])=>`${ITEMS[id].name} ×${n} (${countItem(id)})`).join(', ');
+    return itemCardHTML(r.out, `<button class="btn sm primary" ${can?'':'disabled'} onclick="brew(${i})">${icon('flask')}Варить</button>
+      <div class="desc" style="margin-top:4px">Нужно: ${needStr}</div>`);
+  }).join('');
+  openModal(`<h3>Алхимическая лавка</h3><p class="muted">Травы из мира — в зелья. Травы: ${['herb_ash','herb_moon','herb_fire','herb_shadow'].map(id=>`${ITEMS[id].name} ×${countItem(id)}`).join(' · ')}</p>${rows}
+    <button class="btn ghost block" onclick="closeModal()">Уйти</button>`);
+}
+function brew(i){
+  const r = RECIPES[i];
+  for(const [id,n] of Object.entries(r.need)) if(countItem(id)<n) return;
+  for(const [id,n] of Object.entries(r.need)) removeItem(id,n);
+  addItem(r.out,1);
+  S.stats.brewed++;
+  save(); checkAch();
+  toast(`Создано: ${ITEMS[r.out].name}`);
+  openAlchemy();
+}
+
+/* ================= CITADEL ================= */
+function openCitadel(){
+  const rows = Object.keys(CITADEL).map(key=>{
+    const u = CITADEL[key], lvl = S.citadel[key];
+    const maxed = lvl>=u.max;
+    const cost = maxed?0:u.cost(lvl);
+    const afford = !maxed && S.char.gold>=cost;
+    return `<div class="card"><div class="row"><span style="color:var(--gold2)">${icon(u.icon,36)}</span>
+      <div class="grow"><h5>${u.name}</h5><div class="desc">${u.desc}</div>
+      <div class="pips" style="margin-top:5px">${Array.from({length:u.max},(_,i)=>`<span class="pip ${i<lvl?'on':''}"></span>`).join('')}</div></div>
+      <div>${maxed?'<span class="tag">Макс.</span>':`<div class="price">${icon('coin',14)} ${cost}</div><button class="btn sm primary" ${afford?'':'disabled'} onclick="upgradeCitadel('${key}')">Улучшить</button>`}</div>
+      </div></div>`;
+  }).join('');
+  openModal(`<h3>Восстановление цитадели</h3><p class="muted">Золото: <b style="color:var(--gold2)">${S.char.gold}</b>. Цитадель помнит своих защитников.</p>${rows}
+    <button class="btn ghost block" onclick="closeModal()">Уйти</button>`);
+}
+function upgradeCitadel(key){
+  const u = CITADEL[key], lvl = S.citadel[key];
+  if(lvl>=u.max) return;
+  const cost = u.cost(lvl);
+  if(S.char.gold<cost) return;
+  S.char.gold -= cost;
+  S.citadel[key]++;
+  clampVitals(); save(); renderHUD();
+  toast(`${u.name}: уровень ${S.citadel[key]}`);
+  openCitadel();
+}
+
+/* ================= DUNGEON ================= */
+function enterDungeon(){
+  S.flags.dungeonRoom = 1;
+  save();
+  dungeonRoom();
+}
+function dungeonRoom(){
+  const room = S.flags.dungeonRoom || 1;
+  if(room<=4){
+    const L = LOCS.dungeon;
+    const eid = L.enemies[Math.floor(Math.random()*L.enemies.length)];
+    toast(`Комната ${room} из 5…`);
+    startCombat(eid, {loc:'dungeon', dungeonRoom:room});
+  } else {
+    toast('Глубже всех — спит Каменный титан…');
+    startCombat('titan', {loc:'dungeon', dungeonRoom:5, boss:true});
+  }
+}
+function dungeonAdvance(){
+  const room = S.flags.dungeonRoom || 1;
+  if(room>=5){
+    S.flags.dungeonDone = true;
+    S.flags.dungeonRoom = 0;
+    save(); checkAch();
+    return;
+  }
+  S.flags.dungeonRoom = room+1;
+  const st = stats();
+  S.char.hp = Math.min(st.maxHp, S.char.hp + Math.round(st.maxHp*0.15));
+  save(); renderHUD();
+  setTimeout(dungeonRoom, 600);
+}
+
+/* ================= BESTIARY ================= */
+function renderBestiary(){
+  const rows = Object.keys(ENEMIES).map(id=>{
+    const e = ENEMIES[id];
+    const b = S.bestiary[id];
+    if(!b || !b.seen){
+      return `<div class="beast unknown">${enemySVG(e.type, '#4a4438')}<div class="grow">
+        <h5 style="margin:0">???</h5><div class="desc muted">Не встречен. Исследуйте мир.</div></div></div>`;
+    }
+    return `<div class="beast">${enemySVG(e.type, e.color, e.boss)}<div class="grow">
+      <h5 style="margin:0">${e.name} ${e.boss?'<span class="tag boss">Босс</span>':''}</h5>
+      <div class="desc muted">${e.desc}</div>
+      <div class="stat-line">Здоровье <b>${e.hp}</b> · Урон <b>${e.dmg}</b> · Броня <b>${e.armor}</b> · Опыт <b>${e.xp}</b></div>
+      <div class="stat-line">Слабость: <b>${e.weak}</b> · Убийств: <b>${b.kills||0}</b></div></div></div>`;
+  }).join('');
+  $('#scr-bestiary').innerHTML = `<h2 class="sec">Бестиарий</h2>${rows}`;
+}
+
+/* ================= MENU ================= */
+function renderMenu(){
+  const achs = ACHS.map(a=>{
+    const done = S.ach.includes(a.id);
+    return `<div class="ach ${done?'done':''}"><div class="medal" style="color:${done?'var(--gold2)':'var(--faint)'}">${icon(done?'medal':'lock',26)}</div>
+      <div class="grow"><h5 style="margin:0">${a.name}</h5><div class="desc muted">${a.desc}</div></div>
+      <div class="price">${done?icon('check',18):icon('coin',14)+' '+a.reward}</div></div>`;
+  }).join('');
+  $('#scr-menu').innerHTML = `
+    <h2 class="sec">Меню</h2>
+    <div class="panel"><h3 class="sub" style="margin-top:0">Достижения (${S.ach.length}/${ACHS.length})</h3>${achs}</div>
+    <div class="panel"><h3 class="sub" style="margin-top:0">Настройки</h3>
+      <div class="kv"><span class="k">Частицы и эффекты</span>
+        <button class="btn sm" onclick="toggleFx()">${S.settings.fx?'Вкл':'Выкл'}</button></div>
+      <div class="kv"><span class="k">Экспорт сохранения</span>
+        <button class="btn sm" onclick="exportSave()">${icon('export')} Копировать</button></div>
+      <div class="kv"><span class="k">Импорт сохранения</span>
+        <button class="btn sm" onclick="importSave()">${icon('import')} Вставить</button></div>
+      <div class="kv"><span class="k">Новый персонаж</span>
+        <button class="btn sm danger" onclick="resetGame()">${icon('trash')} Сбросить</button></div>
+    </div>
+    <div class="panel"><h3 class="sub" style="margin-top:0">Статистика</h3>
+      <div class="kv"><span class="k">Побед</span><span class="v">${S.stats.kills}</span></div>
+      <div class="kv"><span class="k">Смертей</span><span class="v">${S.stats.deaths}</span></div>
+      <div class="kv"><span class="k">Критов</span><span class="v">${S.stats.crits}</span></div>
+      <div class="kv"><span class="k">Зелий сварено</span><span class="v">${S.stats.brewed}</span></div>
+      <div class="kv"><span class="k">Исследований</span><span class="v">${S.stats.explored}</span></div>
+      <div class="kv"><span class="k">Реликвий</span><span class="v">${S.relics.length}</span></div>
+    </div>
+    <div class="panel"><h3 class="sub" style="margin-top:0">Помощь</h3>
+      <p class="muted small">Исследуйте локации на вкладке «Мир», сражайтесь, собирайте травы и варите зелья у алхимика.
+      В деревне доступны таверна, лавка и восстановление цитадели. Затонувший храм — подземелье из 5 комнат с боссом.
+      В цитадели ждёт Король Пепла. Прогресс сохраняется автоматически.</p>
+      <p class="muted small">Пепел королевства · версия 1.0 · Ashes of the Kingdom</p></div>`;
+}
+function toggleFx(){ S.settings.fx = !S.settings.fx; save(); renderMenu(); }
+function exportSave(){
+  const txt = JSON.stringify(S);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast('Сохранение скопировано')).catch(()=>{ prompt('Скопируйте сохранение:', txt); });
+  } else prompt('Скопируйте сохранение:', txt);
+}
+function importSave(){
+  const txt = prompt('Вставьте данные сохранения:');
+  if(!txt) return;
+  try{
+    const data = JSON.parse(txt);
+    if(!data.char) throw new Error('bad');
+    localStorage.setItem(SAVE_KEY, txt);
+    S = load();
+    if(!S) throw new Error('bad');
+    clampVitals(); save(); renderHUD(); renderMenu();
+    toast('Сохранение загружено');
+  }catch(e){ toast('Не удалось загрузить сохранение', true); }
+}
+function resetGame(){
+  if(!confirm('Сбросить персонажа и начать заново? Прогресс будет потерян.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+/* ================= COMBAT ================= */
+let CB = null;
+
+function startCombat(eid, opts){
+  opts = opts || {};
+  const def = ENEMIES[eid];
+  const loc = opts.loc || S.map.loc;
+  const k = def.boss ? 1 : 1 + (LOCS[loc].lvl - 1) * 0.10;
+  CB = {
+    eid, def, loc,
+    hp: Math.round(def.hp * k), maxHp: Math.round(def.hp * k),
+    dmg: Math.round(def.dmg * k), armor: Math.round(def.armor * k),
+    xp: Math.round(def.xp * k),
+    goldMin: Math.round(def.gold[0] * k), goldMax: Math.round(def.gold[1] * k),
+    phaseIdx: 0, color: def.color,
+    buffs:{}, effects:{}, pDot:null, pSlow:null, stun:false,
+    busy:false, over:false, dungeonRoom: opts.dungeonRoom || 0, boss: !!def.boss,
+  };
+  if(!S.bestiary[eid]) S.bestiary[eid] = {seen:true, kills:0};
+  else S.bestiary[eid].seen = true;
+  save();
+  $('#combat').classList.add('on');
+  $('#combat-log').innerHTML = '';
+  renderFighters(); renderActions();
+  if(def.boss){
+    const b = $('#boss-banner');
+    b.innerHTML = `<small>Босс</small>${def.name}`;
+    b.style.display = 'block';
+    setTimeout(()=>{ b.style.display='none'; }, 1800);
+    log(`<span class="sys">${def.name} преграждает путь!</span>`);
+    fxBurstAt('#f-enemy', '#e06a2c', 26);
+  } else {
+    log(`На вас нападает <b>${def.name}</b>!`);
+  }
+  log(`<span class="muted">${def.desc}</span>`);
+}
+function curAttacks(){
+  if(CB.def.phases && CB.phaseIdx>0) return CB.def.phases[CB.phaseIdx-1].attacks;
+  return CB.def.attacks;
+}
+function renderFighters(){
+  const st = stats();
+  const hpPct = Math.max(0, Math.round(S.char.hp / st.maxHp * 100));
+  const mpPct = Math.max(0, Math.round(S.char.mana / st.maxMana * 100));
+  $('#f-player').innerHTML = `
+    <div style="color:#c9a87e">${heroSVG()}</div>
+    <div class="fname">${S.char.name}</div>
+    <div class="fbar"><div class="bar hp"><i style="width:${hpPct}%"></i></div>
+    <div class="bar mana" style="margin-top:3px"><i style="width:${mpPct}%"></i></div></div>
+    <div class="small muted">${Math.ceil(S.char.hp)}/${st.maxHp} · ${Math.ceil(S.char.mana)}/${st.maxMana}</div>`;
+  const ePct = Math.max(0, Math.round(CB.hp / CB.maxHp * 100));
+  const phaseName = CB.def.phases && CB.phaseIdx>0 ? CB.def.phases[CB.phaseIdx-1].name : '';
+  $('#f-enemy').innerHTML = `
+    <div style="color:${CB.color}">${enemySVG(CB.def.type, CB.color, CB.boss)}</div>
+    <div class="fname">${CB.def.name}</div>
+    ${phaseName?`<div class="phase-tag">${phaseName}</div>`:''}
+    <div class="fbar"><div class="bar hp"><i style="width:${ePct}%"></i></div></div>
+    <div class="small muted">${CB.hp}/${CB.maxHp}</div>`;
+  $('#f-enemy').classList.toggle('boss', CB.boss);
+}
+function renderActions(){
+  const st = stats();
+  const skills = CLASSES[S.char.cls].skills.map(id=>{
+    const sk = SKILLS[id];
+    const locked = S.char.level < sk.lvl;
+    const noMana = S.char.mana < sk.mana;
+    return `<button class="cact" ${locked||noMana||CB.busy||CB.over?'disabled':''} onclick="playerSkill('${id}')">
+      ${icon(sk.icon,22)}<span>${sk.name}</span><span class="cost">${locked?'ур. '+sk.lvl:sk.mana+' маны'}</span></button>`;
+  }).join('');
+  $('#skills-row').innerHTML = skills;
+  const hasHeal = countItem('potion_b')>0 || countItem('potion_s')>0;
+  const hasMana = countItem('potion_mana')>0 || countItem('elixir')>0;
+  $('#combat-actions').innerHTML = `
+    <button class="cact" ${CB.busy||CB.over?'disabled':''} onclick="playerAttack()">${icon('sword',22)}<span>Атака</span><span class="cost">—</span></button>
+    <button class="cact" ${!hasHeal||CB.busy||CB.over?'disabled':''} onclick="playerPotion()">${icon('potion',22)}<span>Зелье</span><span class="cost hp">${hasHeal?'лечение':'нет'}</span></button>
+    <button class="cact" ${!hasMana||CB.busy||CB.over?'disabled':''} onclick="playerManaPotion()">${icon('mana',22)}<span>Мана</span><span class="cost">${hasMana?'зелье':'нет'}</span></button>
+    <button class="cact" ${CB.busy||CB.over?'disabled':''} onclick="playerFlee()">${icon('run',22)}<span>Бегство</span><span class="cost">${CB.boss?'нельзя':'60%'}</span></button>`;
+  $('#combat').classList.toggle('busy', CB.busy);
+}
+function log(html){
+  const el = $('#combat-log');
+  const p = document.createElement('p');
+  p.innerHTML = html;
+  el.appendChild(p);
+  el.scrollTop = el.scrollHeight;
+}
+function floatDmg(who, text, cls){
+  const arena = $('#arena');
+  const target = who==='enemy' ? $('#f-enemy') : $('#f-player');
+  const r = target.getBoundingClientRect();
+  const ar = arena.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'dmg-float ' + (cls||'');
+  d.textContent = text;
+  d.style.left = (r.left - ar.left + r.width/2 - 20 + (Math.random()*30-15)) + 'px';
+  d.style.top = (r.top - ar.top + 10) + 'px';
+  arena.appendChild(d);
+  setTimeout(()=>d.remove(), 1100);
+}
+function hitAnim(who){
+  const el = who==='enemy' ? $('#f-enemy') : $('#f-player');
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  setTimeout(()=>el.classList.remove('hit'), 320);
+}
+function hitCalc(base, critChance, defArmor, forceCrit){
+  base *= 0.9 + Math.random()*0.2;
+  const crit = forceCrit || Math.random()*100 < critChance;
+  if(crit) base *= 1.8;
+  return { dmg: Math.max(1, Math.round(base - defArmor*0.55)), crit };
+}
+function effArmor(){
+  const st = stats();
+  let a = st.armor;
+  if(CB.buffs.armor) a = Math.round(a * (1 + CB.buffs.armor.mul));
+  return a;
+}
+function effDodge(){
+  const st = stats();
+  let d = st.dodge;
+  if(CB.buffs.dodge) d += CB.buffs.dodge.val;
+  return Math.min(60, d);
+}
+function playerAct(fn){
+  if(!CB || CB.busy || CB.over) return;
+  CB.busy = true; renderActions();
+  fn();
+  setTimeout(afterPlayer, 700);
+}
+function playerAttack(){
+  playerAct(()=>{
+    const st = stats();
+    const slowMul = CB.pSlow ? (1 - CB.pSlow.mul) : 1;
+    const r = hitCalc(st.phys * slowMul, st.crit, CB.armor, false);
+    dealToEnemy(r.dmg, r.crit, 'phys');
+  });
+}
+function playerSkill(id){
+  const sk = SKILLS[id];
+  if(S.char.level < sk.lvl) return;
+  if(S.char.mana < sk.mana){ toast('Не хватает маны', true); return; }
+  playerAct(()=>{
+    S.char.mana -= sk.mana;
+    if(sk.buff){
+      CB.buffs[Object.keys(sk.buff).find(k=>k!=='turns')] = {turns: sk.buff.turns, mul: sk.buff.armor||0, val: sk.buff.dodge||0};
+      log(`Вы применяете <b>${sk.name}</b>.`);
+      fxBurstAt('#f-player', '#5d97dd', 14);
+      renderFighters(); return;
+    }
+    const st = stats();
+    const slowMul = CB.pSlow ? (1 - CB.pSlow.mul) : 1;
+    const base = (sk.type==='magic' ? st.magic : st.phys) * sk.mul * slowMul;
+    const r = hitCalc(base, st.crit, CB.armor, sk.forceCrit);
+    if(sk.dot) CB.effects.dot = {dmg: Math.max(1, Math.round(base * sk.dot.dmg)), turns: sk.dot.turns, name: sk.dot.name};
+    if(sk.slow) CB.effects.slow = {turns: 2, mul: sk.slow};
+    if(sk.stun && Math.random() < sk.stun){ CB.stun = true; log(`<b>${sk.name}</b> — враг оглушён!`); }
+    log(`Вы применяете <b>${sk.name}</b> (−${sk.mana} маны).`);
+    fxBurstAt('#f-enemy', sk.type==='magic' ? '#e06a2c' : '#d9a441', 16);
+    dealToEnemy(r.dmg, r.crit, sk.type);
+  });
+}
+function playerPotion(){
+  const id = countItem('potion_b')>0 ? 'potion_b' : 'potion_s';
+  if(countItem(id)<=0) return;
+  playerAct(()=>{
+    if(useItem(id)){
+      const st = stats();
+      floatDmg('player', '+' + Math.ceil(S.char.hp), 'heal');
+      fxBurstAt('#f-player', '#a5c65a', 12);
+      renderFighters();
+    } else { CB.busy = false; renderActions(); }
+  });
+}
+function playerManaPotion(){
+  const id = countItem('elixir')>0 ? 'elixir' : 'potion_mana';
+  if(countItem(id)<=0) return;
+  playerAct(()=>{
+    if(useItem(id)){
+      floatDmg('player', 'мана', 'mana');
+      fxBurstAt('#f-player', '#5d97dd', 12);
+      renderFighters();
+    } else { CB.busy = false; renderActions(); }
+  });
+}
+function playerFlee(){
+  if(CB.boss){ log('<span class="sys">От босса не убежать!</span>'); return; }
+  playerAct(()=>{
+    if(Math.random() < 0.6){
+      log('<span class="sys">Вы сбежали.</span>');
+      CB.over = true;
+      setTimeout(closeCombat, 600);
+    } else {
+      log('<span class="sys">Не удалось сбежать!</span>');
+    }
+  });
+}
+function dealToEnemy(dmg, crit, type){
+  CB.hp = Math.max(0, CB.hp - dmg);
+  hitAnim('enemy');
+  floatDmg('enemy', (crit?'КРИТ ':'') + dmg, crit ? 'crit' : 'hurt');
+  if(crit){ S.stats.crits++; shakeArena(); fxBurstAt('#f-enemy', '#f0c35e', 18); }
+  log(`Вы наносите <b>${dmg}</b> урона${crit?' <span class="crit">КРИТ!</span>':''}`);
+  checkPhase();
+  renderFighters();
+  save();
+}
+function checkPhase(){
+  if(!CB.def.phases) return;
+  const pct = CB.hp / CB.maxHp;
+  while(CB.phaseIdx < CB.def.phases.length && pct <= CB.def.phases[CB.phaseIdx].at){
+    const ph = CB.def.phases[CB.phaseIdx];
+    CB.phaseIdx++;
+    CB.color = ph.color;
+    CB.dmg = Math.round(CB.dmg * 1.12);
+    const b = $('#boss-banner');
+    b.innerHTML = `<small>Фаза ${CB.phaseIdx+1}</small>${ph.name}`;
+    b.style.display = 'block';
+    setTimeout(()=>{ b.style.display='none'; }, 1600);
+    log(`<span class="sys">${CB.def.name} меняется: <b>${ph.name}</b>! Атаки усиливаются.</span>`);
+    fxBurstAt('#f-enemy', '#e06a2c', 24);
+  }
+}
+function afterPlayer(){
+  if(CB.hp<=0){ winCombat(); return; }
+  enemyTurn();
+}
+function enemyTurn(){
+  // DoT на врага
+  if(CB.effects.dot){
+    const d = CB.effects.dot;
+    CB.hp = Math.max(0, CB.hp - d.dmg);
+    floatDmg('enemy', d.dmg, 'hurt');
+    log(`<b>${d.name}</b> наносит ${d.dmg} урона.`);
+    d.turns--;
+    if(d.turns<=0) CB.effects.dot = null;
+    renderFighters();
+    if(CB.hp<=0){ winCombat(); return; }
+  }
+  if(CB.stun){
+    log(`<span class="sys">${CB.def.name} оглушён и пропускает ход.</span>`);
+    CB.stun = false;
+    endEnemyTurn();
+    return;
+  }
+  const atks = curAttacks();
+  let total = 0; for(const a of atks) total += a.ch;
+  let roll = Math.random()*total, atk = atks[0];
+  for(const a of atks){ roll -= a.ch; if(roll<=0){ atk = a; break; } }
+  if(atk.heal){
+    const amt = Math.round(CB.maxHp * atk.heal);
+    CB.hp = Math.min(CB.maxHp, CB.hp + amt);
+    floatDmg('enemy', '+' + amt, 'heal');
+    log(`${CB.def.name} использует <b>${atk.name}</b> (+${amt}).`);
+    renderFighters();
+    endEnemyTurn();
+    return;
+  }
+  // уклонение
+  if(Math.random()*100 < effDodge()){
+    floatDmg('player', 'УКЛОНЕНИЕ', 'miss');
+    log(`Вы уклоняетесь от атаки <b>${atk.name}</b>!`);
+    endEnemyTurn();
+    return;
+  }
+  let base = CB.dmg * atk.mul;
+  if(CB.effects.slow) base *= (1 - CB.effects.slow.mul);
+  const r = hitCalc(base, 8, effArmor(), false);
+  S.char.hp = Math.max(0, S.char.hp - r.dmg);
+  hitAnim('player');
+  floatDmg('player', r.dmg, 'hurt');
+  log(`${CB.def.name} применяет <b>${atk.name}</b>: <span class="hurt">−${r.dmg}</span> здоровья.`);
+  if(atk.dot) CB.pDot = {dmg: Math.max(1, Math.round(CB.dmg * atk.dot.dmg)), turns: atk.dot.turns, name: atk.dot.name};
+  if(atk.slow) CB.pSlow = {turns: 2, mul: atk.slow};
+  renderFighters();
+  if(S.char.hp<=0){ loseCombat(); return; }
+  endEnemyTurn();
+}
+function endEnemyTurn(){
+  // тики эффектов игрока
+  if(CB.pDot){
+    S.char.hp = Math.max(0, S.char.hp - CB.pDot.dmg);
+    floatDmg('player', CB.pDot.dmg, 'hurt');
+    log(`<span class="hurt">${CB.pDot.name}</span> наносит ${CB.pDot.dmg} урона.`);
+    CB.pDot.turns--;
+    if(CB.pDot.turns<=0) CB.pDot = null;
+    if(S.char.hp<=0){ renderFighters(); loseCombat(); return; }
+  }
+  if(CB.pSlow){ CB.pSlow.turns--; if(CB.pSlow.turns<=0) CB.pSlow = null; }
+  if(CB.effects.slow){ CB.effects.slow.turns--; if(CB.effects.slow.turns<=0) CB.effects.slow = null; }
+  for(const k of Object.keys(CB.buffs)){ CB.buffs[k].turns--; if(CB.buffs[k].turns<=0) delete CB.buffs[k]; }
+  const st = stats();
+  S.char.mana = Math.min(st.maxMana, S.char.mana + Math.max(2, Math.round(st.maxMana*0.15)));
+  CB.busy = false;
+  renderFighters(); renderActions();
+  save();
+}
+function winCombat(){
+  CB.over = true;
+  const el = $('#f-enemy');
+  el.classList.add('die');
+  S.stats.kills++;
+  if(S.bestiary[CB.eid]) S.bestiary[CB.eid].kills = (S.bestiary[CB.eid].kills||0)+1;
+  const gold = CB.goldMin + Math.floor(Math.random()*(CB.goldMax-CB.goldMin+1));
+  log(`<span class="sys">${CB.def.name} повержен!</span>`);
+  log(`Награда: <b>${CB.xp}</b> опыта, <b>${gold}</b> золота.`);
+  gainGold(gold);
+  gainXP(CB.xp);
+  // лут
+  const luckBonus = stats().luck * 0.005;
+  for(const l of (CB.def.loot||[])){
+    if(Math.random() < l.ch + luckBonus){
+      addItem(l.id, 1);
+      log(`Добыча: <b>${ITEMS[l.id].name}</b>`);
+      if(ITEMS[l.id].relic) log(`<span class="sys">Проклятая реликвия найдена…</span>`);
+    }
+  }
+  if(CB.def.boss){
+    if(CB.eid==='titan') S.flags.bossTitan = true;
+    if(CB.eid==='king') S.flags.bossKing = true;
+  }
+  checkAch();
+  save();
+  renderActions();
+  setTimeout(()=>{
+    const inDungeon = CB.dungeonRoom>0;
+    closeCombat();
+    if(inDungeon) dungeonAdvance();
+    else showTab(currentTab);
+  }, 1400);
+}
+function loseCombat(){
+  CB.over = true;
+  S.stats.deaths++;
+  const lost = Math.floor(S.char.gold * 0.10);
+  S.char.gold -= lost;
+  log(`<span class="sys">Вы пали… Потеряно ${lost} золота.</span>`);
+  save();
+  setTimeout(()=>{
+    closeCombat();
+    S.map.loc = 'village';
+    if(!S.map.visited.includes('village')) S.map.visited.push('village');
+    S.flags.dungeonRoom = 0;
+    const st = stats();
+    S.char.hp = st.maxHp; S.char.mana = st.maxMana;
+    save(); renderHUD();
+    showTab('map');
+    toast('Вы очнулись в деревне Пепла');
+  }, 1400);
+}
+function closeCombat(){
+  $('#combat').classList.remove('on');
+  CB = null;
+  renderHUD();
+}
+function shakeArena(){
+  const a = $('#arena');
+  a.style.transition = 'transform .05s';
+  a.style.transform = 'translateX(-4px)';
+  setTimeout(()=>{ a.style.transform = 'translateX(4px)'; }, 60);
+  setTimeout(()=>{ a.style.transform = ''; }, 130);
+}
+
+/* ================= FX PARTICLES ================= */
+const fxCanvas = document.getElementById('fx');
+const fxCtx = fxCanvas.getContext('2d');
+let particles = [];
+function fxResize(){
+  fxCanvas.width = window.innerWidth;
+  fxCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', fxResize);
+fxResize();
+function fxSpawn(x, y, color, n, speed, life, size, grav){
+  if(!S || !S.settings.fx) return;
+  for(let i=0;i<n;i++){
+    if(particles.length>160) break;
+    const a = Math.random()*Math.PI*2, v = (0.3+Math.random()*0.7)*(speed||1);
+    particles.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 0.4,
+      life: (life||1)*(0.6+Math.random()*0.7), age:0, color, size:(size||2.4)*(0.6+Math.random()*0.8), grav: grav||0});
+  }
+}
+function fxBurstAt(sel, color, n){
+  try{
+    const el = typeof sel==='string' ? document.querySelector(sel) : sel;
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    fxSpawn(r.left + r.width/2, r.top + r.height/2, color, n||14, 2.2, 0.9, 2.6, 0.02);
+  }catch(e){}
+}
+let lastFx = 0;
+function fxLoop(t){
+  requestAnimationFrame(fxLoop);
+  if(!fxCtx) return;
+  const dt = Math.min(0.05, (t - lastFx)/1000 || 0.016);
+  lastFx = t;
+  fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+  if(S && S.settings.fx){
+    if(Math.random()<0.25 && particles.length<120){
+      particles.push({x:Math.random()*fxCanvas.width, y:-6, vx:(Math.random()-0.5)*0.3, vy:0.4+Math.random()*0.7,
+        life:6+Math.random()*4, age:0, color: Math.random()<0.7?'#e06a2c':'#a8977c', size:1+Math.random()*1.6, grav:0, ash:true});
+    }
+  }
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.age += dt;
+    if(p.age>=p.life){ particles.splice(i,1); continue; }
+    p.vy += (p.grav||0)*dt*10;
+    if(p.ash){ p.vx += Math.sin((p.age+p.x)*0.8)*0.002; }
+    p.x += p.vx*60*dt; p.y += p.vy*60*dt;
+    const alpha = Math.max(0, 1 - p.age/p.life);
+    fxCtx.globalAlpha = alpha*0.85;
+    fxCtx.fillStyle = p.color;
+    fxCtx.beginPath();
+    fxCtx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    fxCtx.fill();
+  }
+  fxCtx.globalAlpha = 1;
+}
+requestAnimationFrame(fxLoop);
+
+/* ================= CHARACTER CREATION ================= */
+let selRace = 'human', selCls = 'warrior';
+function renderCreate(){
+  $('#c-races').innerHTML = Object.keys(RACES).map(id=>{
+    const r = RACES[id];
+    const mods = Object.entries(r.mods).map(([k,v])=>`${({str:'Сила',agi:'Ловкость',int:'Интеллект',vit:'Выносливость',luck:'Удача'})[k]} ${v>0?'+':''}${v}`).join(', ');
+    return `<button class="opt ${selRace===id?'sel':''}" onclick="selRace='${id}';renderCreate()">
+      <h4>${icon(r.icon,24)} ${r.name}</h4><p>${r.desc}</p><div class="bonus">${mods}</div><div class="bonus">${r.trait}</div></button>`;
+  }).join('');
+  $('#c-classes').innerHTML = Object.keys(CLASSES).map(id=>{
+    const c = CLASSES[id];
+    const mods = Object.entries(c.mods).map(([k,v])=>`${({str:'Сила',agi:'Ловкость',int:'Интеллект',vit:'Выносливость',luck:'Удача'})[k]} ${v>0?'+':''}${v}`).join(', ');
+    return `<button class="opt ${selCls===id?'sel':''}" onclick="selCls='${id}';renderCreate()">
+      <h4>${icon(c.icon,24)} ${c.name}</h4><p>${c.desc}</p><div class="bonus">${mods}</div></button>`;
+  }).join('');
+}
+function startGame(){
+  const name = ($('#c-name').value || '').trim() || 'Странник';
+  S = defaultState();
+  const cm = CLASSES[selCls].mods;
+  S.char.name = name; S.char.race = selRace; S.char.cls = selCls;
+  S.char.str = cm.str||0; S.char.agi = cm.agi||0; S.char.int = cm.int||0; S.char.vit = cm.vit||0; S.char.luck = cm.luck||0;
+  const startWeapon = selCls==='mage' ? 'apprentice_staff' : selCls==='rogue' ? 'dagger' : 'rusty_sword';
+  S.inv = [{id:startWeapon, n:1}, {id:'potion_s', n:2}];
+  S.equip.weapon = startWeapon;
+  S.inv = S.inv.filter(e=>e.id!==startWeapon);
+  clampVitals();
+  const st = stats();
+  S.char.hp = st.maxHp; S.char.mana = st.maxMana;
+  save();
+  $('#create').classList.remove('on');
+  renderHUD(); showTab('hero');
+  toast(`Добро пожаловать, ${name}. Пепел ждёт героя.`);
+}
+
+/* ================= INIT ================= */
+function init(){
+  renderCreate();
+  $('#c-start').addEventListener('click', startGame);
+  const saved = load();
+  if(saved){
+    S = saved;
+    clampVitals();
+    save();
+    renderHUD();
+    showTab('hero');
+  } else {
+    S = defaultState();
+    $('#create').classList.add('on');
+  }
+  window.addEventListener('beforeunload', ()=>{ if(S) save(); });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && S) save(); });
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  }
+}
+init();
+</script>
+</body>
+</html>
